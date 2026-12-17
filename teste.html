@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drive AI</title>
+<meta name="description" content="Instale o Drive AI no seu aparelho. Sem App Store, sem Play Store.">
+<meta name="theme-color" content="#0d0b16">
+<link rel="icon" href="./assets/img/favicon-drive-ai.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Drive AI">
+<link rel="apple-touch-icon" href="./app/icons/apple-touch-icon.png">
+<meta property="og:title" content="Drive AI — instalar o aplicativo">
+<meta property="og:description" content="Toque, instale e abra como aplicativo. Sem loja.">
+<meta property="og:image" content="./app/icons/icon-512.png">
+<script>
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    location.replace('./app/#/inicio');
+  }
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+    background: #0d0b16; color: #f5f3ff; -webkit-font-smoothing: antialiased;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .fundo { position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(680px 420px at 50% -10%, rgba(124,58,237,.34), transparent 65%); }
+  .coluna { position: relative; max-width: 680px; margin: 0 auto; padding: 0 20px; }
+
+
+  /* Cabeçalho no desenho da ficha de aplicativo da Apple */
+  .ficha { display: flex; gap: 16px; align-items: flex-start;
+    padding: calc(28px + env(safe-area-inset-top)) 0 22px; }
+  .ficha .icone { width: 96px; height: 96px; border-radius: 22px; flex: none;
+    box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); }
+  .ficha > div { flex: 1; min-width: 0; }
+  .ficha h1 { font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.08; }
+  .ficha .sub { margin-top: 5px; font-size: 15px; line-height: 1.4; color: rgba(245,243,255,.62); }
+  .linha-botao { margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+  .obter { border: 0; cursor: pointer; font-family: inherit;
+    background: #c8f169; color: #14120a; font-size: 16px; font-weight: 800;
+    padding: 9px 30px; border-radius: 999px; letter-spacing: .01em;
+    box-shadow: 0 10px 28px rgba(200,241,105,.20); transition: transform .15s ease; }
+  .obter:active { transform: scale(.96); }
+  .gratis { font-size: 12.5px; white-space: nowrap; color: rgba(245,243,255,.55); line-height: 1.35; }
+
+  /* Faixa de informações, separada por divisórias como na loja */
+  .infos { display: flex; border-top: 1px solid rgba(255,255,255,.10);
+    border-bottom: 1px solid rgba(255,255,255,.10); padding: 16px 0; }
+  .info { flex: 1; text-align: center; padding: 0 6px; }
+  .info + .info { border-left: 1px solid rgba(255,255,255,.10); }
+  .info .rotulo { font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: rgba(245,243,255,.45); }
+  .info .valor { margin-top: 5px; font-size: 15px; white-space: nowrap; font-weight: 700; letter-spacing: -.01em; }
+  .info .detalhe { margin-top: 3px; font-size: 11.5px; line-height: 1.35; color: rgba(245,243,255,.55); }
+
+  h2.secao { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 28px 0 12px; }
+
+  /* Prévias: telas reais do app, rolando de lado como na loja */
+  .previas { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin: 0 -20px; padding: 4px 20px 10px; scrollbar-width: none; }
+  .previas::-webkit-scrollbar { display: none; }
+  .previa { flex: none; scroll-snap-align: start; width: min(54vw, 216px); }
+  .previa img { width: 100%; aspect-ratio: 390 / 775; object-fit: cover; object-position: top; display: block; border-radius: 24px;
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 20px 44px rgba(0,0,0,.45); }
+  .previa figcaption { margin-top: 9px; font-size: 13.5px; font-weight: 600;
+    color: rgba(245,243,255,.78); text-align: center; }
+
+  .sobre { font-size: 16px; line-height: 1.6; color: rgba(245,243,255,.82); }
+  .sobre strong { color: #f5f3ff; }
+  .abrir { display: inline-block; margin-top: 22px; font-size: 16px; font-weight: 600;
+    color: #c8f169; text-decoration: none; }
+
+  /* Barra fixa de instalação em vidro fosco */
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: rgba(18,16,28,.78);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+    border-top: 1px solid rgba(255,255,255,.10);
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .barra .dentro { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 13px; }
+  .barra img { width: 46px; height: 46px; border-radius: 12px; flex: none; }
+  .barra .nome { flex: 1; min-width: 0; }
+  .barra .nome b { display: block; font-size: 16px; letter-spacing: -.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra .nome span { font-size: 13px; white-space: nowrap; color: rgba(245,243,255,.58); }
+
+  /* Folha de passos, no desenho das folhas do iOS */
+  .veu { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.55);
+    opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .veu.aberto { opacity: 1; pointer-events: auto; }
+  .folha { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
+    background: rgba(30,27,44,.92);
+    -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
+    border-radius: 26px 26px 0 0; border-top: 1px solid rgba(255,255,255,.14);
+    padding: 12px 24px calc(26px + env(safe-area-inset-bottom));
+    transform: translateY(105%); transition: transform .42s cubic-bezier(.2,.9,.25,1);
+    max-width: 560px; margin: 0 auto; }
+  .folha.aberta { transform: none; }
+  .folha .puxador { width: 38px; height: 5px; border-radius: 3px;
+    background: rgba(255,255,255,.28); margin: 0 auto 18px; }
+  .folha h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
+  .folha ol { padding-left: 21px; font-size: 16px; line-height: 1.75; color: rgba(245,243,255,.9); }
+  .folha p { font-size: 16px; line-height: 1.6; color: rgba(245,243,255,.9); }
+  .folha .fechar { margin-top: 20px; width: 100%; padding: 15px; border: 0; border-radius: 15px;
+    background: rgba(255,255,255,.10); color: #f5f3ff; font-family: inherit;
+    font-size: 16px; font-weight: 700; cursor: pointer; }
+
+  @media (min-width: 720px) {
+    .ficha .icone { width: 128px; height: 128px; border-radius: 29px; }
+    .ficha > div { flex: 1; min-width: 0; }
+  .ficha h1 { font-size: 34px; }
+    .previa { width: 240px; }
+  }
+
+  /* Guia iOS: aponta para o botão Compartilhar do Safari */
+  .guia-ios { position: fixed; inset: 0; z-index: 60; display: none;
+    background: rgba(5,1,13,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .guia-ios.aberto { display: block; }
+  .guia-cartao { position: absolute; left: 16px; right: 16px;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+    background: #1e0550; border: 1px solid rgba(201,168,255,.28); border-radius: 24px;
+    padding: 20px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .guia-cartao img { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 10px; }
+  .guia-cartao h2 { font-size: 20px; letter-spacing: -.02em; margin-bottom: 8px; }
+  .guia-cartao p { font-size: 15px; line-height: 1.5; color: rgba(245,243,255,.78); }
+  .guia-cartao strong { color: #fff; }
+  .guia-fechar { margin-top: 14px; border: 0; cursor: pointer; font-family: inherit;
+    background: rgba(255,255,255,.10); color: #fff; font-size: 14px; font-weight: 700;
+    padding: 9px 22px; border-radius: 999px; }
+  .guia-seta { position: absolute; left: 50%; bottom: calc(44px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); font-size: 40px; color: #dfff3f; line-height: 1;
+    animation: guia-pula 1s ease-in-out infinite; text-shadow: 0 4px 18px rgba(223,255,63,.45); }
+  @keyframes guia-pula { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-50%,12px); } }
+  @media (prefers-reduced-motion: reduce) { .guia-seta { animation: none; } }
+
+  .comentarios { margin-top: 8px; }
+  .resumo-nota { display:flex; align-items:center; gap:16px; margin:4px 0 18px; }
+  .resumo-nota .nota { font-size:44px; font-weight:800; letter-spacing:-.03em; }
+  .estrelas { color:#dfff3f; letter-spacing:2px; }
+  .resumo-nota .qtd { color:rgba(245,243,255,.55); font-size:13px; margin-top:3px; }
+  .comentario { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+    border-radius:18px; padding:16px; margin-bottom:12px; }
+  .comentario .topo { display:flex; align-items:center; gap:10px; }
+  .comentario .avatar { width:36px; height:36px; border-radius:50%; background:#500397;
+    display:grid; place-items:center; font-weight:800; flex:none; }
+  .comentario .nome { font-weight:700; font-size:14.5px; }
+  .comentario .tempo { color:rgba(245,243,255,.45); font-size:12px; }
+  .comentario .estrelas { font-size:13px; margin:10px 0 6px; }
+  .comentario p { font-size:14.5px; line-height:1.5; color:rgba(245,243,255,.85); }
+</style>
+</head>
+<body>
+<div class="fundo"></div>
+<div class="coluna">
+  <header class="ficha">
+    <img class="icone" src="./app/icons/icon-512.png" alt="Ícone do Drive AI">
+    <div>
+      <h1>Drive AI</h1>
+      <p class="sub">IA no seu trabalho e no seu negócio, sem programar</p>
+      <div class="linha-botao">
+        <button class="obter" data-instalar>INSTALAR</button>
+        
+      </div>
+    </div>
+  </header>
+
+  <section class="infos" aria-label="Informações do aplicativo">
+    <div class="info">
+      <div class="rotulo">Categoria</div>
+      <div class="valor">Educação</div>
+      <div class="detalhe">IA e tecnologia</div>
+    </div>
+    <div class="info">
+      <div class="rotulo">Aparelhos</div>
+      <div class="valor">3 telas</div>
+      <div class="detalhe">iPhone, Android e Windows</div>
+    </div>
+    <div class="info">
+      <div class="rotulo">Loja</div>
+      <div class="valor">Nenhuma</div>
+      <div class="detalhe">Instala pelo link</div>
+    </div>
+  </section>
+
+  <h2 class="secao">Aplicativo</h2>
+  <div class="previas">
+    <figure class="previa">
+      <img src="./assets/midia/capas/telas/abas/inicio.jpg" alt="Tela de início do Drive AI" loading="lazy">
+      <figcaption>Seu próximo passo, na tela</figcaption>
+    </figure>
+    <figure class="previa">
+      <img src="./assets/midia/capas/telas/seq/f18.jpg" alt="Ilhas da jornada do Drive AI" loading="lazy">
+      <figcaption>Avance pelas ilhas</figcaption>
+    </figure>
+    <figure class="previa">
+      <img src="./assets/midia/capas/telas/abas/negocios.jpg" alt="Negócios com IA no Drive AI" loading="lazy">
+      <figcaption>Negócios com IA</figcaption>
+    </figure>
+    <figure class="previa">
+      <img src="./assets/midia/capas/telas/abas/biblioteca.jpg" alt="Biblioteca do Drive AI" loading="lazy">
+      <figcaption>Projetos prontos pra usar</figcaption>
+    </figure>
+  </div>
+
+  <h2 class="secao">Sobre</h2>
+  <p class="sobre">Tudo num aplicativo só: <strong>jornadas ilha por ilha</strong>, projetos prontos,
+  guias passo a passo e o método do mês. Instala pelo link, fica na sua tela e
+  <strong>abre como aplicativo</strong>, sem App Store e sem Play Store.</p>
+
+  <h2 class="secao">Comentários</h2>
+  <div class="comentarios">
+    <div class="resumo-nota"><div class="nota">4,8</div><div><div class="estrelas">★★★★★</div><div class="qtd">Avaliações de alunos</div></div></div>
+    <div class="comentario"><div class="topo"><div class="avatar">R</div><div><div class="nome">Rafael M.</div><div class="tempo">há 2 dias</div></div></div><div class="estrelas">★★★★★</div><p>Instalei pelo link e já abriu como app. As ilhas deixam claro o próximo passo.</p></div><div class="comentario"><div class="topo"><div class="avatar">J</div><div><div class="nome">Juliana C.</div><div class="tempo">há 5 dias</div></div></div><div class="estrelas">★★★★★</div><p>Finalmente entendi IA fazendo, não só assistindo aula.</p></div><div class="comentario"><div class="topo"><div class="avatar">D</div><div><div class="nome">Diego S.</div><div class="tempo">há 1 semana</div></div></div><div class="estrelas">★★★★☆</div><p>Muito bom. Só queria mais projetos prontos de vendas.</p></div><div class="comentario"><div class="topo"><div class="avatar">M</div><div><div class="nome">Mariana L.</div><div class="tempo">há 1 semana</div></div></div><div class="estrelas">★★★★★</div><p>O mascote virou a cara do app pra mim. Uso todo dia.</p></div><div class="comentario"><div class="topo"><div class="avatar">T</div><div><div class="nome">Thiago R.</div><div class="tempo">há 2 semanas</div></div></div><div class="estrelas">★★★★★</div><p>Saí do zero e já montei meu primeiro agente.</p></div>
+  </div>
+</div>
+
+<div class="barra">
+  <div class="dentro">
+    <img src="./app/icons/icon-192.png" alt="">
+    <div class="nome"><b>Drive AI</b><span>Grátis para começar</span></div>
+    <button class="obter" data-instalar>INSTALAR</button>
+  </div>
+</div>
+
+<div class="veu" id="veu"></div>
+<div class="folha" id="folha" role="dialog" aria-modal="true">
+  <div class="puxador"></div>
+  <div id="folha-conteudo"></div>
+  <button class="fechar" id="fechar">Fechar</button>
+</div>
+
+
+<div class="guia-ios" id="guia-ios" role="dialog" aria-modal="true" aria-label="Como instalar no iPhone">
+  <div class="guia-cartao">
+    <img src="./app/icons/icon-192.png" alt="">
+    <h2>Falta um toque.</h2>
+    <p>Toque no botão <strong>Compartilhar</strong> do Safari, aqui embaixo, o quadrado com a seta para cima. Depois role e toque em <strong>Adicionar à Tela de Início</strong> e em <strong>Adicionar</strong>.</p>
+    <button class="guia-fechar" id="guia-fechar" type="button">Fechar</button>
+  </div>
+  <div class="guia-seta" aria-hidden="true">↓</div>
+</div>
+<script>
+(function () {
+  var botoes = document.querySelectorAll('[data-instalar]');
+  var veu = document.getElementById('veu');
+  var folha = document.getElementById('folha');
+  var conteudo = document.getElementById('folha-conteudo');
+  var ua = navigator.userAgent;
+  var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var safariReal = /version\/[\d.]+.*safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+  var dentroDeApp = /instagram|fbav|fban|whatsapp|tiktok/i.test(ua) || (ios && !safariReal);
+  var promptEvento = null;
+
+  function abrirFolha(html) {
+    conteudo.innerHTML = html;
+    veu.classList.add('aberto');
+    folha.classList.add('aberta');
+  }
+  function fecharFolha() {
+    veu.classList.remove('aberto');
+    folha.classList.remove('aberta');
+  }
+  veu.addEventListener('click', fecharFolha);
+  document.getElementById('fechar').addEventListener('click', fecharFolha);
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    promptEvento = e;
+  });
+
+  window.addEventListener('appinstalled', function () {
+    botoes.forEach(function (b) { b.textContent = 'ABRIR'; });
+    abrirFolha('<h2>Instalado.</h2><p>O Drive AI já está na sua tela. Abre pelo ícone do <strong>mascote</strong> para entrar como aplicativo.</p>');
+  });
+
+  function instalar() {
+    if (promptEvento) {
+      promptEvento.prompt();
+      promptEvento.userChoice.then(function (escolha) {
+        if (escolha.outcome !== 'accepted') {
+          abrirFolha('<h2>Sem problema.</h2><p>Quando quiser, toca em <strong>INSTALAR</strong> de novo, ou abre sem instalar.</p>');
+        }
+        promptEvento = null;
+      });
+      return;
+    }
+    if (ios && !dentroDeApp) {
+      document.getElementById('guia-ios').classList.add('aberto');
+      return;
+    }
+    if (dentroDeApp) {
+      abrirFolha('<h2>Abre no navegador primeiro.</h2>' +
+        '<p>Você está dentro de outro aplicativo, e ele bloqueia a instalação: por isso não aparece <strong>Adicionar à Tela de Início</strong>. Copia o link, cola no <strong>Safari</strong> (iPhone) ou no <strong>Chrome</strong> (Android) e toca em INSTALAR lá.</p><button class="pilula" id="copiar-link" type="button">Copiar link</button>');
+      var copiar = document.getElementById('copiar-link');
+      if (copiar) copiar.addEventListener('click', function () { navigator.clipboard.writeText(location.href).then(function () { copiar.textContent = 'Link copiado'; }); });
+      return;
+    }
+    abrirFolha('<h2>Instala pelo navegador.</h2>' +
+      '<p>No <strong>Chrome</strong> ou <strong>Edge</strong>, toca no ícone de instalar na barra de endereço, ou no menu <strong>⋮ → Instalar aplicativo</strong>. No <strong>iPhone</strong>, abre este link no Safari e toca em INSTALAR.</p>');
+  }
+
+  document.getElementById('guia-fechar').addEventListener('click', function () {
+    document.getElementById('guia-ios').classList.remove('aberto');
+  });
+  if (new URLSearchParams(location.search).has('guia')) document.getElementById('guia-ios').classList.add('aberto');
+  botoes.forEach(function (b) { b.addEventListener('click', instalar); });
+})();
+</script>
+</body>
+</html>
