@@ -1,0 +1,157 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drive AI — previz Three.js</title>
+<style>
+*{box-sizing:border-box;margin:0}body{overflow:hidden;background:#ececf1;font-family:-apple-system,system-ui,sans-serif}
+#palco{position:fixed;inset:0}canvas{display:block}
+.card{position:absolute;width:300px;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 18px 44px rgba(30,10,70,.16);opacity:0;will-change:transform,opacity}
+.card .topo{display:flex;gap:8px;align-items:center;color:#8a8a96;font-size:12px;margin-bottom:6px}
+.card .avatar{width:26px;height:26px;border-radius:50%;background:#e7dcff;color:#500397;display:grid;place-items:center;font-weight:800;font-size:11px}
+.card p{font-size:17px;line-height:1.35;font-weight:600;color:#17141f}
+.titulo{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:clamp(44px,9vw,120px);font-weight:900;letter-spacing:-.04em;color:#141118;opacity:0}
+.apps{position:absolute;left:0;right:0;top:38%;display:flex;justify-content:center;gap:4vw;opacity:0}
+.app{text-align:center;font-weight:700;color:#222}
+.app .icone{width:clamp(84px,15vw,170px);aspect-ratio:1;border-radius:26%;display:grid;place-items:center;font-size:clamp(38px,7vw,76px);background:#fff;box-shadow:0 22px 50px rgba(30,10,70,.18);margin-bottom:12px}
+.final{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 42%,#3b0870,#0b021d 72%);color:#fff;text-align:center;opacity:0}
+.final h1{font-size:clamp(38px,7vw,84px);letter-spacing:-.03em}.final h1 span{color:#c9a8ff}
+.final p{font-size:clamp(17px,2.6vw,28px);color:#e7dcff;margin-top:14px;line-height:1.5}
+.final .botao{display:inline-block;margin-top:28px;background:#dfff3f;color:#14120a;font-weight:800;padding:16px 34px;border-radius:999px;font-size:19px}
+#tempo{position:fixed;left:14px;bottom:12px;z-index:9;background:rgba(11,2,29,.75);color:#fff;padding:7px 12px;border-radius:999px;font-size:13px}
+</style></head><body>
+<div id="palco"></div>
+<div class="titulo" id="titulo"></div>
+<div class="apps" id="apps"></div>
+<div class="final" id="final"><div><h1>Drive <span>AI</span></h1><p>Onde você aprende a criar com IA<br>e ganhar dinheiro com ela.</p><span class="botao">Instale pelo link</span></div></div>
+<div id="tempo"></div>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const palco=document.getElementById('palco');
+const cena=new THREE.Scene(); cena.background=new THREE.Color(0xececf1);
+cena.fog=new THREE.Fog(0xececf1,9,20);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
+const render=new THREE.WebGLRenderer({antialias:true});
+render.setSize(innerWidth,innerHeight); render.setPixelRatio(Math.min(devicePixelRatio,2));
+render.shadowMap.enabled=true; render.shadowMap.type=THREE.PCFSoftShadowMap; render.toneMapping=THREE.ACESFilmicToneMapping; render.toneMappingExposure=1.12; palco.appendChild(render.domElement);
+cena.add(new THREE.HemisphereLight(0xffffff,0xb9a8e8,1.15));
+const rim=new THREE.DirectionalLight(0xc9a8ff,2.2); rim.position.set(-4,3,-4); cena.add(rim);
+const fill=new THREE.DirectionalLight(0xdfeaff,.7); fill.position.set(4,1,4); cena.add(fill);
+const sol=new THREE.DirectionalLight(0xffffff,2.4); sol.position.set(3,6,5); sol.castShadow=true; cena.add(sol);
+const roxa=new THREE.PointLight(0x7a2bd6,18,12); roxa.position.set(-3,2,3); cena.add(roxa);
+const chao=new THREE.Mesh(new THREE.CircleGeometry(7,40),new THREE.ShadowMaterial({opacity:.16}));
+chao.rotation.x=-Math.PI/2; chao.position.y=-1.28; chao.receiveShadow=true; cena.add(chao);
+
+// Personagem Drive AI travado na referência: gota roxa, visor, olhos gelo, antena lima
+const mat=(c,r=.3)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,metalness:0,clearcoat:.85,clearcoatRoughness:.28,sheen:.5,sheenColor:new THREE.Color(0xc9a8ff)});
+const mascote=new THREE.Group();
+const corpo=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),mat(0x500397,.34));
+corpo.scale.set(.92,1.08,.86); corpo.castShadow=true; mascote.add(corpo);
+const visor=new THREE.Mesh(new THREE.SphereGeometry(.72,64,48),
+  new THREE.MeshPhysicalMaterial({color:0x12022e,roughness:.05,metalness:.1,clearcoat:1,clearcoatRoughness:.06}));
+visor.scale.set(1,.78,.52); visor.position.set(0,.28,.58); mascote.add(visor);
+const olhoGeo=new THREE.SphereGeometry(.13,32,24);
+const olhoMat=new THREE.MeshStandardMaterial({color:0xf6f1ff,emissive:0xdfeaff,emissiveIntensity:1.6,roughness:.2});
+const olhoE=new THREE.Mesh(olhoGeo,olhoMat); olhoE.scale.set(.82,1.25,.4); olhoE.position.set(-.27,.34,.94);
+const olhoD=olhoE.clone(); olhoD.position.x=.27; mascote.add(olhoE,olhoD);
+const boca=new THREE.Mesh(new THREE.TorusGeometry(.13,.028,8,18,Math.PI),olhoMat);
+boca.position.set(0,.08,.96); boca.rotation.z=Math.PI; mascote.add(boca);
+const antena=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.42,32),mat(0x500397));
+antena.position.set(.28,1.16,0); antena.rotation.z=-.32; mascote.add(antena);
+const esfera=new THREE.Mesh(new THREE.SphereGeometry(.19,48,36),
+  new THREE.MeshStandardMaterial({color:0x8ee63f,emissive:0x5da312,emissiveIntensity:.55,roughness:.25,}));
+esfera.position.set(.42,1.42,0); mascote.add(esfera);
+function braco(lado){
+  const g=new THREE.Group(); g.position.set(lado*.88,.18,0);
+  const b=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.42,16,32),mat(0x500397));
+  b.position.y=-.34; b.castShadow=true; g.add(b); g.rotation.z=lado*.5; mascote.add(g); return g;
+}
+const bracoE=braco(-1), bracoD=braco(1);
+[-1,1].forEach(lado=>{
+  const pe=new THREE.Mesh(new THREE.SphereGeometry(.24,40,30),mat(0x3d0274));
+  pe.scale.set(1,.62,1.25); pe.position.set(lado*.36,-1.12,.12); pe.castShadow=true; mascote.add(pe);
+});
+const anel=new THREE.Mesh(new THREE.TorusGeometry(1.42,.018,16,180),
+  new THREE.MeshBasicMaterial({color:0xc9a8ff,transparent:true,opacity:.75}));
+anel.rotation.x=Math.PI/2.25; anel.position.y=-.25; mascote.add(anel);
+cena.add(mascote);
+
+const comentarios=[
+ ['MR','há 2 h','todo dia sai uma IA nova e eu nem sei por onde começar 😩',62,16],
+ ['JS','há 5 min','alguém ensina a fazer um agente que responde no WhatsApp?',6,58],
+ ['AL','há 1 h','tenho medo de perder meu emprego pra IA. o que eu aprendo primeiro?',6,14],
+ ['BF','há 12 min','como vocês criam esses apps só conversando com o Claude??',64,62],
+ ['CA','ontem','queria automatizar minha loja mas não sei programar nada',24,76],
+ ['RT','há 3 h','dá pra ganhar dinheiro com IA de verdade?',42,4],
+ ['LP','há 40 min','salvei 300 posts de IA e não fiz nenhum 😅',66,38],
+ ['DM','há 2 h','quero criar meu próprio JARVIS, tem passo a passo?',10,38],
+ ['NK','há 1 h','como faz esses carrosséis automáticos com IA?',70,8],
+ ['GV','há 5 min','todo curso que acho tem 40 horas... não tenho esse tempo',4,82],
+];
+const cards=comentarios.map(([ini,tempo,txt,x,y])=>{
+  const el=document.createElement('div'); el.className='card';
+  el.innerHTML=`<div class="topo"><span class="avatar">${ini}</span><span>${tempo}</span></div><p>${txt}</p>`;
+  el.style.left=x+'vw'; el.style.top=y+'vh'; document.body.appendChild(el); return el;
+});
+const appsEl=document.getElementById('apps');
+[['Claude','✳','#1c1c22','#ff8a4c'],['ChatGPT','◎','#fff','#222'],['Gemini','✦','#fff','#4c7dff'],['WhatsApp','☎','#fff','#22c55e']]
+.forEach(([nome,simbolo,fundo,cor])=>{
+  const d=document.createElement('div'); d.className='app';
+  d.innerHTML=`<div class="icone" style="background:${fundo};color:${cor}">${simbolo}</div>${nome}`;
+  appsEl.appendChild(d);
+});
+const titulo=document.getElementById('titulo'), finalEl=document.getElementById('final'), tempoEl=document.getElementById('tempo');
+const clamp=v=>Math.max(0,Math.min(1,v)), suave=v=>{v=clamp(v);return v*v*(3-2*v)};
+const mistura=(a,b,t)=>a+(b-a)*suave(t);
+const params=new URLSearchParams(location.search);
+const inicio=performance.now();
+function quadro(){
+  const t=window.__tempo!==undefined?window.__tempo:(params.has('t')?parseFloat(params.get('t')):((performance.now()-inicio)/1000)%24);
+  tempoEl.textContent=t.toFixed(1)+'s / 24s · previz polida';
+  // câmera: close dormindo, abre, orbita nos comentários, close piscando, textos, apps, final
+  let cx=0,cy=.25,cz=7.4,olhaY=.1;
+  if(t<1.4){ cz=mistura(2.1,7.4,t/1.4); cy=mistura(.45,.25,t/1.4); }
+  else if(t<10){ const a=Math.sin((t-1.4)/8.6*Math.PI)*.55; cx=Math.sin(a)*2.2; cz=7.4-Math.cos(a)*.7; cy=.25+Math.sin(t*.7)*.12; }
+  else if(t<12.2){ const p=suave((t-10)/1.1); cz=mistura(7,2.3,p); cx=mistura(0,.35,p); cy=mistura(.25,.42,p); }
+  else if(t<14.2){ const p=suave((t-12.2)/1.2); cz=mistura(2.3,7.6,p); cy=mistura(.42,-.15,p); olhaY=mistura(.3,-.35,p); }
+  else if(t<18.6){ cz=8.4; cy=.1; cx=Math.sin((t-14.2)*1.5)*.7; }
+  else { cz=8; cy=.1; }
+  camera.position.set(cx,cy,cz); camera.lookAt(0,olhaY,0);
+  // personagem
+  const dormindo=t<1.4;
+  mascote.position.y=Math.sin(t*2.1)*.055+(t>12.2&&t<14.2?-.55:0);
+  mascote.rotation.y=t<10?Math.sin(t*.65)*.34:Math.sin(t*1.3)*.12;
+  mascote.rotation.z=Math.sin(t*1.7)*.025;
+  const pulo=(t>13&&t<14.2)?Math.abs(Math.sin((t-13)*5))*.28:0;
+  mascote.position.y+=pulo;
+  bracoE.rotation.z=-.5-(t>12.6&&t<15?Math.sin(t*7)*.45+.9:Math.sin(t*2)*.12);
+  bracoD.rotation.z=.5+Math.sin(t*2+1)*.12;
+  const pisca=(t>11&&t<12)||(Math.sin(t*2.7)>.985);
+  olhoE.scale.y=dormindo?.12:(pisca?.15:1.25); olhoD.scale.y=dormindo?.12:1.25;
+  anel.rotation.z=t*.8; anel.material.opacity=t>18.6?0:.75;
+  mascote.visible=t<20.2;
+  // comentários entram em ritmo e explodem em volta
+  cards.forEach((el,i)=>{
+    const entra=1.6+i*.82, p=suave((t-entra)/.55), sai=suave((t-10)/.7);
+    const escala=(0.82+p*.18)*(1+sai*.5), giro=(i%2?2.2:-2.2)+sai*(i%2?14:-14);
+    el.style.opacity=t<entra?0:(1-sai);
+    el.style.transform=`translateY(${(1-p)*46-sai*90}px) scale(${escala}) rotate(${giro}deg)`;
+  });
+  // textos
+  let txt='',op=0;
+  if(t>=12.2&&t<13.2){txt='Tá bom.';op=suave((t-12.2)/.35)*(1-suave((t-12.9)/.3));}
+  if(t>=13.2&&t<14.4){txt='Cheguei.';op=suave((t-13.2)/.35)*(1-suave((t-14.1)/.3));}
+  if(t>=18.4&&t<20.2){txt='Agora é a sua vez';op=suave((t-18.4)/.4)*(1-suave((t-19.9)/.3));}
+  titulo.textContent=txt; titulo.style.opacity=op;
+  titulo.style.transform=`translateY(${(1-op)*26}px) scale(${.96+op*.04})`;
+  appsEl.style.opacity=(t>14.2&&t<20.2)?suave((t-14.2)/.6)*(1-suave((t-19.8)/.4)):0;
+  [...appsEl.children].forEach((el,i)=>{
+    const p=suave((t-14.4-i*.95)/.55);
+    el.style.transform=`translateY(${(1-p)*70+Math.sin(t*2+i)*5}px) scale(${.8+p*.2})`;
+  });
+  finalEl.style.opacity=suave((t-20.2)/.8);
+  render.render(cena,camera);
+  if(!params.has('t')&&window.__tempo===undefined) requestAnimationFrame(quadro);
+}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render.setSize(innerWidth,innerHeight);});
+window.definirTempo=v=>{window.__tempo=v;quadro();};
+quadro();
+</script></body></html>
