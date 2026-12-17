@@ -20,11 +20,14 @@ const ESTILOS_LP: Record<string, EstiloLP> = {
   apple: estiloLP('Minimalista Premium · Apple', 'Galeria de produto: muito espaço, título grande e leve, foto protagonista, um único destaque de cor, sem sombras decorativas.', ['#ffffff', '#f5f5f7', '#1d1d1f', '#6e6e73', '#ffffff', '#e0e0e0'], '8px', 'system-ui,-apple-system,"Segoe UI",sans-serif', 'gallery', [], 'none'),
   'follow-mouse': estiloLP('Follow the Mouse · Pixel Perfect', 'Vídeo real de um personagem controlado pelo deslocamento horizontal do cursor, sem autoplay; começa no meio e fica estático no toque e com movimento reduzido.', ['#0b0d12', '#141820', '#f5f6f8', '#aeb3be', '#11151c', 'rgba(255,255,255,.12)'], '14px', 'system-ui,-apple-system,"Segoe UI",sans-serif', 'cinematic'),
   xray: estiloLP('Lanterna de Raio-X · Pixel Perfect', 'Duas imagens distintas e alinhadas: uma base e uma revelação real sobreposta por uma máscara radial suave, controlada por mouse ou toque.', ['#10131a', '#191e28', '#f7f8fb', '#b4bac5', '#151a22', 'rgba(255,255,255,.12)'], '16px', 'Inter,system-ui,sans-serif', 'cinematic'),
-  cardapio: estiloLP('Cardápio · Motion e GSAP', 'Cardápio premium pronto: foto protagonista, destaque do mais pedido, categorias com preço legível e pedido por item no WhatsApp, com GSAP e Motion embutidos.', ['#fff8ec', '#f7ead2', '#2a1503', '#7a5a3a', '#ffffff', '#e8d5b5'], '18px', 'Georgia,serif', 'cardapio'),
+  cardapio: estiloLP('Cardápio Preto Giz · Motion e GSAP', 'Cardápio premium pronto em quadro-negro: fundo preto total, escrita em giz, destaque âmbar do mais pedido, categorias com preço legível e pedido por item no WhatsApp, com GSAP e Motion embutidos.', ['#000000', '#000000', '#f7f3e8', '#cfc8b8', '#0a0a0a', 'rgba(247,243,232,.22)'], '18px', '"Cabin Sketch",Georgia,serif', 'cardapio'),
   'perfil-expert': estiloLP('Perfil de Expert · Pro', 'Perfil pessoal premium pronto: foto protagonista, autoridade só com fato do briefing, oferta, método em caderno de trabalho e chamada para WhatsApp/Instagram.', ['#faf7ff', '#f1eaff', '#24103d', '#6b5a8a', '#ffffff', '#ddd0f5'], '18px', 'Georgia,serif', 'perfil'),
   parallax: estiloLP('Paisagem em Camadas 3D · Pixel Perfect', 'Camadas separadas e alinhadas em fundo, meio e frente, com transparência preservada e parallax amortecido; texto e CTA ficam imóveis e legíveis.', ['#10191a', '#182526', '#f5f8f5', '#b1c0b9', '#172221', 'rgba(255,255,255,.12)'], '18px', 'system-ui,-apple-system,"Segoe UI",sans-serif', 'cinematic', ['reveal']),
+  veltra: estiloLP('Veltra · Campanha Esportiva Pro', 'Campanha esportiva pronta: foto protagonista em tela cheia, tipografia condensada inclinada de outdoor, laranja racing sobre grafite e branco, energia de pista sem poluir a oferta.', ['#fffefb', '#eeede9', '#151412', '#635d58', '#ffffff', '#e3e0d8'], '10px', 'Barlow,system-ui,sans-serif', 'veltra', [], '0 10px 30px rgba(21,20,18,.12)', '"Barlow Condensed",Barlow,sans-serif'),
+  popcorn: estiloLP('Popcorn · Loja Divertida Pro', 'Loja divertida pronta: vermelho cereja de fundo, letra gorda inclinada, foto protagonista gigante e clima de balcão de pipoca, com amarelo e creme nos destaques.', ['#d8132b', '#fff3cf', '#33060c', '#8e0d12', '#fff6dc', '#ffd23c'], '20px', '"Hind Madurai",system-ui,sans-serif', 'popcorn', [], '0 10px 30px rgba(51,6,12,.18)', 'Lemon,Georgia,serif'),
+  sillage: estiloLP('Sillage · Editorial Pro', 'Editorial premium pronto: preto e branco com cinzas, tipografia grande de revista, foto protagonista e respiro de agência criativa de luxo, beleza e moda.', ['#ffffff', '#0b0b0b', '#0b0b0b', '#676767', '#ffffff', '#cfcfcf'], '4px', '"Instrument Sans",system-ui,sans-serif', 'sillage', [], 'none', '"Mozilla Headline","Instrument Sans",sans-serif'),
 };
-const ESTILOS_PRO_LP = new Set(['follow-mouse', 'parallax', 'xray', 'perfil-expert']);
+const ESTILOS_PRO_LP = new Set(['follow-mouse', 'parallax', 'xray', 'perfil-expert', 'veltra', 'popcorn', 'sillage']);
 // Receita de cada estilo (Fase 2): só o arquivo do estilo escolhido entra no
 // contexto da IA, nunca os outros. Arquivo ausente no deploy = sem receita
 // (a instrução do formato segue sem receita), sem quebrar a geração.
@@ -242,8 +245,9 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
   const fotosUsuario = fotosDoBriefing(briefing?.fotos_usuario);
   const moderno = typeof briefing?.briefing === 'string';
   // Formato premium pronto (decisão do Pedro): LP Apple grátis; xray,
-  // follow-mouse e parallax Pro com o efeito-identidade embutido;
-  // cardápio grátis; perfil de expert Pro. Estilo fora dos 6 não gera
+  // follow-mouse, parallax, veltra, popcorn e sillage Pro com a
+  // identidade embutida; cardápio preto giz grátis; perfil de expert
+  // Pro. Estilo fora dos 9 não gera
   // mais — prepararBriefingLP já barra no handler; aqui o fallback é o
   // Apple, nunca um estilo removido da oferta.
   const estilo: EstiloFormato = ehEstiloFormato(briefing?.estilo) ? briefing.estilo : 'apple';
@@ -260,8 +264,8 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
   // Cores do usuário: principal vira --cor-usuario, destaque vira
   // --cor-usuario-clara. Preset "cores do estilo" (sem principal) mantém
   // as cores que nascem no formato.
-  const corUsuario = paleta?.principal || '';
-  const corUsuarioClara = paleta?.destaque || '';
+  const corUsuario = paleta?.principal || (estilo === 'apple' ? '#0066cc' : '');
+  const corUsuarioClara = paleta?.destaque || (estilo === 'apple' ? '#2997ff' : '');
   const link = b.whatsapp ? whatsappLink(b.whatsapp, moderno ? b.briefing : b.oferta || '', tipoFormato) : '';
   const instagram = moderno ? instagramLink(b.instagram) : '';
   const instagramArroba = instagram ? `@${instagram.replace(/\/$/, '').split('/').pop()}` : '';
@@ -282,7 +286,7 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
     return briefing;
   });
   // Item 65: só o formato deste estilo entra na memória, agora que ele foi
-  // escolhido — os outros 5 não pesam nesta geração nem nas outras ações.
+  // escolhido — os outros não pesam nesta geração nem nas outras ações.
   const [receitaInfo] = await Promise.all([receitaEstilo(estilo), garantirFormato(estilo)]);
   let embeddingOk = false;
   let embeddingMotivo: string | null = null;
@@ -293,6 +297,9 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
   let espacosSemCandidata = 0;
   let linksNulos = 0;
   let downloadsFalhados = 0;
+  // Motivo+status de cada falha do banco (busca/link/download), para o log
+  // dizer por que a foto sumiu — sem chave e sem link de download.
+  const falhasBanco: { etapa: string; espaco: string; motivo: string; status: number | null }[] = [];
   // Chamada só de textos: a IA recebe a receita só deste estilo + briefing
   // + limites dos espaços, e devolve o JSON dos [data-texto]. Temperatura
   // menor e teto curto: texto de espaço nomeado não é página livre.
@@ -318,7 +325,7 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
     const chamadaId = await registrar(uid, 'lp', g, 0, { estilo, fotosPor: 'relevancia', progressoId, prazoFinal });
     await registrarPromptResposta(chamadaId, { user_id: uid, progressoId, estilo, promptTexto, promptSistemaChars: sistemaPrompt.length, promptUsuarioChars: usuarioPrompt.length, respostaTexto: null, modelo: g.modelo, prazoFinal });
     try {
-      logLP('lp_geracao', { progresso_id: progressoId, user_id: uid, anon, estilo, efeito, fotos_usuario: fotosUsuario.length, receita_arquivo: receitaInfo.arquivo, receita_achou: receitaInfo.achou, receita_chars: receitaCharsEnviada, prompt_hash: await sha256Hex(promptTexto), prompt_sistema_chars: sistemaPrompt.length, prompt_usuario_chars: usuarioPrompt.length, fotos_por: 'relevancia', embedding_ok: embeddingOk, embedding_motivo: embeddingMotivo, embedding_ms: embeddingMs, candidatas_total: candidatasTotal, espacos_sem_candidata: espacosSemCandidata, links_nulos: linksNulos, downloads_falhados: downloadsFalhados, modelo: null, tentativas: g.tentativas.length, ok: false, ms_gerar: g.ms, ms_total: Date.now() - t0LP, etapas_ms: etapasMs, resposta_hash: null, resposta_chars: 0, degradacao: null, erro: (g.tentativas[g.tentativas.length - 1]?.erro ?? 'falha na geração').slice(0, 200) });
+      logLP('lp_geracao', { progresso_id: progressoId, user_id: uid, anon, estilo, efeito, fotos_usuario: fotosUsuario.length, receita_arquivo: receitaInfo.arquivo, receita_achou: receitaInfo.achou, receita_chars: receitaCharsEnviada, prompt_hash: await sha256Hex(promptTexto), prompt_sistema_chars: sistemaPrompt.length, prompt_usuario_chars: usuarioPrompt.length, fotos_por: 'relevancia', embedding_ok: embeddingOk, embedding_motivo: embeddingMotivo, embedding_ms: embeddingMs, candidatas_total: candidatasTotal, espacos_sem_candidata: espacosSemCandidata, links_nulos: linksNulos, downloads_falhados: downloadsFalhados, falhas_banco: falhasBanco, modelo: null, tentativas: g.tentativas.length, ok: false, ms_gerar: g.ms, ms_total: Date.now() - t0LP, etapas_ms: etapasMs, resposta_hash: null, resposta_chars: 0, degradacao: null, erro: (g.tentativas[g.tentativas.length - 1]?.erro ?? 'falha na geração').slice(0, 200) });
     } catch { /* F9: log nunca quebra a geração */ }
     return null;
   }
@@ -359,8 +366,11 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
   const usados = new Set<number>();
   const candidatasPorEspaco = await Promise.all(espacosBanco.map(async (nome) => {
     const infoBusca: { motivo?: string; ms?: number; status?: number | null } = {};
-    const lista = await buscarCandidatas(termoBuscaFoto(b.negocio, nome, textos), nome === 'hero' || nome === 'final', usados, infoBusca, prazoFotos);
-    if (!lista.length) espacosSemCandidata++;
+    let lista = await buscarCandidatas(termoBuscaFoto(b.negocio, nome, textos), estilo === 'apple' || nome === 'hero' || nome === 'final', usados, infoBusca, prazoFotos);
+    // Sem candidata no termo completo, tenta o termo curto do espaço antes
+    // de deixar a seção sem foto.
+    if (!lista.length) lista = await buscarCandidatas(nome === 'hero' ? b.negocio : nome, false, usados, infoBusca, prazoFotos);
+    if (!lista.length) { espacosSemCandidata++; falhasBanco.push({ etapa: 'busca', espaco: nome, motivo: infoBusca.motivo || 'sem_candidata', status: infoBusca.status ?? null }); }
     return lista;
   }));
   candidatasTotal = contarCandidatasUnicas(candidatasPorEspaco);
@@ -393,6 +403,7 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
     return primeira;
   });
   const escolhidaPorEspaco = new Map(espacosBanco.map((nome, k) => [nome, escolhidas[k]]));
+  const candidatasMap = new Map(espacosBanco.map((nome, k) => [nome, candidatasPorEspaco[k]]));
   await progresso('montando');
   // Download das fotos do banco em paralelo; cada espaço vira um item de
   // `imagens` no mesmo formato de antes (url reservada no HTML, arquivo no
@@ -403,15 +414,19 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
     if (indiceUsuario !== undefined) {
       return { id: i + 1, espaco: nome, url, arquivo: `imagens/sua-foto-${indiceUsuario + 1}.jpg`, b64: '', kb: 0, minha: true, foto_usuario: indiceUsuario };
     }
-    const achou = escolhidaPorEspaco.get(nome) ?? null;
-    if (!achou) return null;
-    const infoLink: { motivo?: string; status?: number | null } = {};
-    const linkFoto = await linkSemMarca(achou.id, infoLink, prazoFotos);
-    if (!linkFoto) { linksNulos++; return null; }
-    try {
-      const bytes = await baixarBytes(linkFoto, { limiteBytes: 3 * 1024 * 1024, prazoFinal: prazoFotos });
-      return { id: i + 1, espaco: nome, url, arquivo: url, b64: b64(bytes), kb: Math.round(bytes.length / 1024) };
-    } catch { downloadsFalhados++; return null; }
+    const primeira = escolhidaPorEspaco.get(nome) ?? null;
+    const fila = [primeira, ...(candidatasMap.get(nome) || [])].filter((c, idx, arr) => c && arr.findIndex((x) => x?.id === c.id) === idx).slice(0, 3);
+    for (const achou of fila) {
+      if (!achou) continue;
+      const infoLink: { motivo?: string; status?: number | null } = {};
+      const linkFoto = await linkSemMarca(achou.id, infoLink, prazoFotos);
+      if (!linkFoto) { linksNulos++; falhasBanco.push({ etapa: 'link', espaco: nome, motivo: infoLink.motivo || 'sem_url', status: infoLink.status ?? null }); continue; }
+      try {
+        const bytes = await baixarBytes(linkFoto, { limiteBytes: 3 * 1024 * 1024, prazoFinal: prazoFotos });
+        return { id: i + 1, espaco: nome, url, arquivo: url, b64: b64(bytes), kb: Math.round(bytes.length / 1024) };
+      } catch (e) { downloadsFalhados++; const st = (e as { status_http?: number }).status_http ?? null; falhasBanco.push({ etapa: 'download', espaco: nome, motivo: st ? `http_${st}` : String((e as Error).message || 'rede').slice(0, 80), status: st }); }
+    }
+    return null;
   }));
   const fotosEspacos: Record<string, string> = {};
   for (const f of fotos) if (f) fotosEspacos[f.espaco] = f.url;
@@ -460,7 +475,7 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
   await registrarPromptResposta(chamadaId, { user_id: uid, progressoId, estilo, promptTexto, promptSistemaChars: sistemaPrompt.length, promptUsuarioChars: usuarioPrompt.length, respostaTexto, modelo: g.modelo, prazoFinal });
   await progresso('pronto');
   try {
-    logLP('lp_geracao', { progresso_id: progressoId, user_id: uid, anon, estilo, efeito, fotos_usuario: fotosUsuario.length, receita_arquivo: receitaInfo.arquivo, receita_achou: receitaInfo.achou, receita_chars: receitaCharsEnviada, prompt_hash: await sha256Hex(promptTexto), prompt_sistema_chars: sistemaPrompt.length, prompt_usuario_chars: usuarioPrompt.length, fotos_por: fotosPor, embedding_ok: embeddingOk, embedding_motivo: embeddingMotivo, embedding_ms: embeddingMs, candidatas_total: candidatasTotal, espacos_sem_candidata: espacosSemCandidata, links_nulos: linksNulos, downloads_falhados: downloadsFalhados, modelo: g.modelo, tentativas: g.tentativas.length, ok: true, ms_gerar: g.ms, ms_total: Date.now() - t0LP, etapas_ms: etapasMs, resposta_hash: respostaTexto != null ? await sha256Hex(respostaTexto) : null, resposta_chars: respostaTexto?.length ?? 0, erro: null, degradacao });
+    logLP('lp_geracao', { progresso_id: progressoId, user_id: uid, anon, estilo, efeito, fotos_usuario: fotosUsuario.length, receita_arquivo: receitaInfo.arquivo, receita_achou: receitaInfo.achou, receita_chars: receitaCharsEnviada, prompt_hash: await sha256Hex(promptTexto), prompt_sistema_chars: sistemaPrompt.length, prompt_usuario_chars: usuarioPrompt.length, fotos_por: fotosPor, embedding_ok: embeddingOk, embedding_motivo: embeddingMotivo, embedding_ms: embeddingMs, candidatas_total: candidatasTotal, espacos_sem_candidata: espacosSemCandidata, links_nulos: linksNulos, downloads_falhados: downloadsFalhados, falhas_banco: falhasBanco, modelo: g.modelo, tentativas: g.tentativas.length, ok: true, ms_gerar: g.ms, ms_total: Date.now() - t0LP, etapas_ms: etapasMs, resposta_hash: respostaTexto != null ? await sha256Hex(respostaTexto) : null, resposta_chars: respostaTexto?.length ?? 0, erro: null, degradacao });
   } catch { /* F9: log nunca quebra a geração */ }
   // Mídia parcial do efeito avisa quem gerou, na tela de entrega — a
   // degradação não fica só no log.
@@ -469,6 +484,8 @@ export async function lp(uid: string, briefing: Record<string, unknown>, falhar:
     parallax: { fundo: dataImagem(parallaxUsuario.fundo), meio: dataImagem(parallaxUsuario.meio), frente: dataImagem(parallaxUsuario.frente) },
     video: videoUsuario,
     midiaBancoErro,
+    fotosBancoPedidas: espacosBanco.length,
+    fotosBancoVindas: ok.filter((f) => f && !f.minha).length,
   });
   return { titulo, estilo: configEstilo.nome, formato: estilo, tipo_formato: tipoFormato, html, imagens: ok, whatsapp: link, modelo: g.modelo, ms: g.ms, tentativas: g.tentativas.length, fotosPor, avisoMidia };
 }

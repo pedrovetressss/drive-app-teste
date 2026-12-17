@@ -1,4 +1,14 @@
 /* Estilo só da tela jornada (assets/js/telas/jornada.js carrega este arquivo antes de desenhar). O que é comum fica no v3.css. */
+/* Card horizontal da jornada atual: imagem contida na coluna, sem vazar sobre o texto */
+.jornada-atual { grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); }
+.card.largo.explicacao.jornada-atual .midia { min-width: 0; min-height: 0; height: 100%; aspect-ratio: auto; overflow: hidden; }
+.card.largo.explicacao.jornada-atual .midia > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.jornada-atual .largo-corpo { min-width: 0; }
+.jornada-atual h2 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.12; }
+@media (max-width: 700px) {
+  .jornada-atual { grid-template-columns: 132px minmax(0, 1fr); }
+  .jornada-atual h2 { font-size: 1.375rem; }
+}
 .ilhas-3d .trilha { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ilhas-3d .trilha.estreita { display: none; }
 .ilhas-3d .trilha path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
@@ -7,7 +17,6 @@
 .ilha.atual .ilha-img::before { content: ''; position: absolute; inset: 8% 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(223, 255, 63, .38), transparent); filter: blur(10px); z-index: -1; }
 .ilha.trancada .ilha-img img { filter: grayscale(.85) drop-shadow(0 calc(1.2 * var(--u, 1cqw)) calc(1.6 * var(--u, 1cqw)) rgba(5, 0, 20, .55)); opacity: .55; }
 .ilha a:hover .ilha-img, .ilha a:focus-visible .ilha-img { filter: brightness(1.15); }
-.voce-pino::after { content: ''; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 6px solid transparent; border-top: 7px solid var(--drive-sol); }
 .ilha.atual .ilha-status { color: var(--destaque); font-weight: 700; }
 /* Progresso da ilha em pontos, um por missão: cheio = feita. Sem contagem escrita
    (grupo/jornada/ilha com número empilhado confundia); a conta fica no aria-label. */
@@ -28,8 +37,8 @@
   .ilhas-3d { aspect-ratio: 360 / 1400; }
   .ilhas-3d .trilha.larga { display: none; }
   .ilhas-3d .trilha.estreita { display: block; }
-  .ilha.esq .ilha-txt { left: 24cqw; justify-items: start; text-align: left; }
-  .ilha.dir .ilha-txt { left: auto; right: 24cqw; justify-items: end; text-align: right; }
+  .jornada-ilhas.caminho-rolavel .ilha.esq .ilha-txt { left: 27cqw; width: 38cqw; justify-items: start; text-align: left; }
+  .jornada-ilhas.caminho-rolavel .ilha.dir .ilha-txt { left: auto; right: 27cqw; width: 38cqw; justify-items: end; text-align: right; }
 }
 /* Ilhas de uma jornada (parte 3.3): a capa da jornada recortada em círculo; altura no celular pelo número de ilhas (--h) */
 .jornada-ilhas { container-type: inline-size; overflow-x: clip; }
@@ -84,7 +93,7 @@
 .faixa-zero:hover { border-color: var(--borda-forte); text-decoration: none; }
 /* Caminho rolável da jornada (pedido do Pedro, 14/12): as ilhas viram um caminho vertical
    até o final em qualquer largura, aparecendo conforme a pessoa rola. Só apresentação. */
-.jornada-ilhas.caminho-rolavel .ilhas-3d { aspect-ratio: auto; height: calc(var(--n) * 200px); max-width: 780px; margin-inline: auto; margin-bottom: 0; }
+.jornada-ilhas.caminho-rolavel .ilhas-3d { aspect-ratio: auto; height: calc(var(--h) * 1px); max-width: 780px; margin-inline: auto; margin-bottom: 0; }
 /* teto na imagem: abaixo de 560px ela é proporcional (44cqw) e passaria do espaçamento de 200px entre ilhas */
 .jornada-ilhas.caminho-rolavel .ilha-img:not(.redonda) { max-width: 190px; }
 .jornada-ilhas.caminho-rolavel .ilha-img.redonda { max-width: 168px; }
@@ -246,4 +255,29 @@
   .season-jornada-apice .ilha:nth-child(7) .ilha-txt b { font-size: 1.125rem; }
   .season-jornada-apice .linha-cert { padding: 16px; font-size: 1rem; }
   .season-jornada-apice .linha-cert .selo-linha { width: 72px; }
+}
+/* Etapa-ilha (17/12): fase é divisória no caminho; ilha atual pulsa e brilha */
+.fase-divisoria { display: flex; align-items: center; gap: 12px; max-width: 780px; margin: 36px auto 4px; padding: 0 8px; color: var(--texto-2); font-weight: 700; }
+.fase-divisoria::before, .fase-divisoria::after { content: ''; flex: 1; border-top: 1px dashed var(--borda-forte); }
+.fase-divisoria small { color: var(--texto-3); font-weight: 500; }
+@keyframes ilha-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+.ilha.atual .ilha-img { animation: ilha-pulso 1.8s ease-in-out infinite; }
+.ilha.atual .ilha-img::before { animation: ilha-pulso 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ilha.atual .ilha-img, .ilha.atual .ilha-img::before { animation: none; } }
+
+/* Marcos do caminho único da Jornada: nível, jornada e fase como placas no caminho */
+.caminho-marco { position: absolute; left: 50%; transform: translate(-50%, -50%); z-index: 3;
+  display: grid; justify-items: center; gap: 6px; text-align: center; width: min(92%, 560px); pointer-events: none; }
+.caminho-marco a { pointer-events: auto; color: inherit; text-decoration: none; display: grid; gap: 4px; justify-items: center; }
+.marco-nivel h2 { font-size: 1.875rem; }
+.marco-jornada { text-align: left; }
+.marco-jornada .season-jornada-cab { width: 100%; box-sizing: border-box; }
+.marco-jornada h3 { font-size: 1.375rem; }
+.marco-jornada small { color: var(--texto-2); line-height: 1.45; max-width: 46ch; }
+.marco-fase { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--texto-2);
+  font-weight: 700; font-size: .9375rem; }
+.marco-fase::before, .marco-fase::after { content: ''; height: 1px; flex: 1; max-width: 120px; background: var(--borda); }
+@media (max-width: 560px) {
+  .marco-nivel h2 { font-size: 1.5rem; }
+  .marco-jornada h3 { font-size: 1.1875rem; }
 }

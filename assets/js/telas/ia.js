@@ -3,19 +3,19 @@
 // Carrossel: os slides são desenhados aqui (canvas 1080×1350) e baixados em PNG. Logo e fotos ficam só na memória da sessão.
 // Tudo passa pela Edge Function `drive-on`: ela confere a sessão e o limite do dia, guarda o histórico e chama o Gemini.
 // O navegador só apaga a própria conversa (chat_v3) e lê o próprio uso (ia_uso_hoje_v3), pelo RLS.
-import { esc, ic, toast, copiar } from '../ui.js?v=202612170545';
-import { sb } from '../supabase.js?v=202612170545';
-import { md } from '../markdown.js?v=202612170545';
-import * as C from '../conta.js?v=202612170545';
-import { esfera } from '../esfera.js?v=202612170545';
-import { voltarSimples } from './forbia.js?v=202612170545';
-import { ICONES } from '../icones.js?v=202612170545';
-import { cssDaTela } from '../ui.js?v=202612170545';
+import { esc, ic, toast, copiar } from '../ui.js?v=202612171742';
+import { sb } from '../supabase.js?v=202612171742';
+import { md } from '../markdown.js?v=202612171742';
+import * as C from '../conta.js?v=202612171742';
+import { esfera } from '../esfera.js?v=202612171742';
+import { voltarSimples } from './forbia.js?v=202612171742';
+import { ICONES } from '../icones.js?v=202612171742';
+import { cssDaTela } from '../ui.js?v=202612171742';
 await cssDaTela(import.meta.url);
 // O motor de vídeo (motion.js, 51 KB) só é baixado quando alguém abre a tela de vídeo:
 // antes ele vinha junto com o chat em toda entrada na IA, mesmo sem ninguém gravar nada.
 let _motion = null;
-const carregarMotion = () => _motion || (_motion = import('../motion.js?v=202612170545'));
+const carregarMotion = () => _motion || (_motion = import('../motion.js?v=202612171742'));
 
 async function chamar(corpo) {
   const { data, error } = await sb.functions.invoke('drive-on', { body: corpo });
@@ -46,7 +46,7 @@ function semLimite(tipo) {
   const hoje = new Date().toDateString();
   if (C.pro() || C.lembrado(`sinal-ia-${tipo}`) === hoje) return;
   C.lembrar(`sinal-ia-${tipo}`, hoje);
-  setTimeout(() => import('../sinal.js?v=202612170545').then((m) => m.mostrarSinal('limite')).catch((e) => console.error('Não deu para mostrar o cartão de sinal:', e)), 600);
+  setTimeout(() => import('../sinal.js?v=202612171742').then((m) => m.mostrarSinal('limite')).catch((e) => console.error('Não deu para mostrar o cartão de sinal:', e)), 600);
 }
 
 // =====================================================================================
@@ -236,8 +236,11 @@ const ESTILOS_LP_UI = {
   xray: 'Pro. Uma lanterna revela outra imagem alinhada do mesmo objeto; sem o par alinhado, o efeito nasce da sua foto.',
   'follow-mouse': 'Pro. O cursor avança e volta o seu vídeo curto; sem vídeo enviado, o herói fica na foto.',
   parallax: 'Pro. Três camadas da mesma cena se movem em velocidades diferentes; sem o conjunto alinhado, as camadas nascem da sua foto.',
+  veltra: 'Pro. Formato Veltra: o visual próprio do estilo aplicado aos textos e às fotos do seu briefing.',
+  popcorn: 'Pro. Formato Popcorn: o visual próprio do estilo aplicado aos textos e às fotos do seu briefing.',
+  sillage: 'Pro. Formato Sillage: o visual próprio do estilo aplicado aos textos e às fotos do seu briefing.',
 };
-const ESTILOS_PRO_LP = new Set(['follow-mouse', 'parallax', 'xray', 'perfil-expert']);
+const ESTILOS_PRO_LP = new Set(['follow-mouse', 'parallax', 'xray', 'perfil-expert', 'veltra', 'popcorn', 'sillage']);
 const DICAS_MIDIA_LP = {
   cardapio: `<p><b>Liste os itens com preço:</b> nome do prato, ingredientes e valor, um por linha se puder. Item sem preço no briefing entra sem preço — nada é estimado. Envie fotos dos pratos: elas entram primeiro; o restante vem do banco.</p>`,
   'perfil-expert': `<p><b>Envie a sua foto:</b> a primeira foto vira a foto principal do perfil. Conte só provas reais (anos, clientes, formação, depoimento): o que não estiver no briefing não entra na página.</p>`,
@@ -261,6 +264,9 @@ const ESTILOS_LP_GRUPOS = [
     ['xray', 'Lanterna de Raio-X · Pro'],
     ['follow-mouse', 'Follow the Mouse · Pro'],
     ['parallax', 'Paisagem em Camadas 3D · Pro'],
+    ['veltra', 'Veltra · Pro'],
+    ['popcorn', 'Popcorn · Pro'],
+    ['sillage', 'Sillage · Pro'],
   ] },
 ];
 // Biblioteca por tipo: cada tipo tem formato pronto, briefing próprio e
@@ -346,6 +352,9 @@ const GER = {
         ['Antes e depois', 'Antes e depois · mostra a virada'],
         ['Passo a passo', 'Passo a passo · organiza etapas'],
       ] },
+      // Piloto HTML (fluxo aprovado, item 7): template determinístico com
+      // slots só de texto e as cores escolhidas; o motor clássico continua.
+      { id: 'template', rotulo: 'Modelo da animação', escolha: [['motor', 'Clássico · cenas do motor atual'], ['produto-hero', 'Produto hero · piloto HTML']] },
       { id: 'cta', rotulo: 'Chamada final', escolha: [['Use a chamada do briefing', 'A que descrevi no briefing'], ['Chame no WhatsApp', 'Chame no WhatsApp'], ['Peça agora', 'Peça agora'], ['Agende seu horário', 'Agende seu horário'], ['Saiba mais', 'Saiba mais'], ['Siga o perfil', 'Siga o perfil']] },
       { id: 'tom', rotulo: 'Tom', opcoes: ['Direto e simples', 'Profissional e confiante', 'Acolhedor', 'Engraçado e provocador'] },
     ],
@@ -366,6 +375,14 @@ const GER = {
         ['Antes e depois', 'Antes e depois · mostra a transformação'],
       ] },
       { id: 'slides', rotulo: 'Slides de conteúdo', ex: '5 (de 3 a 8)', ajuda: 'A capa e o slide final são incluídos além desse número.', exemplo: '5', tipo: 'numero', min: 3, max: 8 },
+      { id: 'estilo_visual', rotulo: 'Estilo visual', escolha: [
+        ['versao-boa', 'Versão boa · o visual atual'],
+        ['panoramico', 'Panorâmico · uma cena contínua entre os slides'],
+        ['editorial', 'Editorial · tipografia grande de manifesto'],
+        ['bento', 'Bento 2027 · painéis de vidro sobre fundo escuro'],
+        ['educacional', 'Educacional · personagens recortados e painéis de exemplo'],
+      ] },
+      { id: 'instagram', rotulo: 'Instagram (@ da marca)', ex: '@seuperfil', max: 120, opcional: true },
       { id: 'paleta', rotulo: 'Cores do carrossel', tipo: 'paleta', padrao: 'marca' },
       { id: 'tom', rotulo: 'Tom', opcoes: ['Direto e prático', 'Acolhedor', 'Engraçado e provocador', 'Profissional e confiante'] },
     ],
@@ -396,6 +413,62 @@ const CORES_PALETA = {
   carrossel: [['fundo', 'Fundo'], ['fundo2', 'Fundo alternativo'], ['texto', 'Texto'], ['suave', 'Texto secundário'], ['destaque', 'Destaque']],
   motion: [['fundo', 'Fundo'], ['fundo2', 'Fundo alternativo'], ['texto', 'Texto'], ['destaque', 'Destaque']],
 };
+
+// Fluxo aprovado, item 6 (piloto): grade de cores de cada estilo, com o
+// padrão visível em amostras, tons clicáveis e volta ao padrão. Só entra
+// em 1 de cada tipo (cardápio + bento + motion); nos outros contextos o
+// campo de cores continua como era. O contrato da paleta não muda: o tom
+// escolhido viaja nos mesmos campos de cor de sempre, com o preset
+// "tom-<estilo>-<tom>" só para a tela saber o que está ativo. "Voltar ao
+// padrão" restaura o preset que já era o padrão daquele gerador, sem
+// mandar cor nova: cardápio volta às cores do formato, bento volta à
+// identidade desenhada (o preset marca não repinta o bento) e motion
+// volta ao conjunto marca.
+const GRADES_PILOTO = {
+  cardapio: {
+    id: 'cardapio', nome: 'Cardápio · quadro-negro', presetPadrao: 'estilo',
+    padrao: { principal: '#f5b921', destaque: '#ffe1a1' },
+    previa: (c) => ({ fundo: '#000000', texto: '#f7f3e8', destaque: c.principal, suave: c.destaque }),
+    tons: [
+      { id: 'giz-rosa', nome: 'Giz rosa', cores: { principal: '#ff7aa8', destaque: '#ffd3e2' } },
+      { id: 'giz-menta', nome: 'Giz menta', cores: { principal: '#2ee6a8', destaque: '#c8ffe9' } },
+      { id: 'giz-azul', nome: 'Giz azul gelo', cores: { principal: '#57c8ff', destaque: '#d6f2ff' } },
+      { id: 'giz-lilas', nome: 'Giz lilás', cores: { principal: '#b79cff', destaque: '#e6dcff' } },
+      { id: 'giz-coral', nome: 'Giz coral', cores: { principal: '#ff7a59', destaque: '#ffd9cc' } },
+    ],
+  },
+  bento: {
+    id: 'bento', nome: 'Bento 2027', presetPadrao: 'marca',
+    padrao: { fundo: '#07070c', fundo2: '#7c5cff', texto: '#f5f4f0', suave: '#a9a8a3', destaque: '#c8ff2e' },
+    previa: (c) => ({ fundo: c.fundo, texto: c.texto, destaque: c.destaque, suave: c.suave }),
+    tons: [
+      { id: 'violeta', nome: 'Violeta neon', cores: { fundo: '#0a0618', fundo2: '#241457', texto: '#f7f2ff', suave: '#b3a6d6', destaque: '#ff5ce1' } },
+      { id: 'ciano', nome: 'Ciano profundo', cores: { fundo: '#03141c', fundo2: '#0a2e3d', texto: '#eefbff', suave: '#9fc6d4', destaque: '#2ee6ff' } },
+      { id: 'coral', nome: 'Coral quente', cores: { fundo: '#170806', fundo2: '#3d1a0e', texto: '#fff4ec', suave: '#d8b39f', destaque: '#ffb02e' } },
+      { id: 'verde', nome: 'Verde vivo', cores: { fundo: '#061206', fundo2: '#14300f', texto: '#f2ffe9', suave: '#a9c79b', destaque: '#3eff8b' } },
+    ],
+  },
+  motion: {
+    id: 'motion', nome: 'Animação', presetPadrao: 'marca',
+    padrao: { fundo: '#1b0039', fundo2: '#3a0b78', texto: '#ffffff', destaque: '#dfff3f' },
+    previa: (c) => ({ fundo: c.fundo, texto: c.texto, destaque: c.destaque, suave: c.fundo2 }),
+    tons: [
+      { id: 'claro', nome: 'Claro editorial', cores: { fundo: '#f6f3ee', fundo2: '#ece6dc', texto: '#17151a', destaque: '#c2410c' } },
+      { id: 'azul-noite', nome: 'Azul noite', cores: { fundo: '#0f1f33', fundo2: '#1a2f4a', texto: '#f2f6fb', destaque: '#f97316' } },
+      { id: 'verde-creme', nome: 'Verde e creme', cores: { fundo: '#f4f1e6', fundo2: '#e7e2cf', texto: '#1e2b1f', destaque: '#b45309' } },
+      { id: 'preto-branco', nome: 'Preto e branco', cores: { fundo: '#0f0f12', fundo2: '#1d1d22', texto: '#f6f6f6', destaque: '#ffffff' } },
+    ],
+  },
+};
+const gradePilotoDe = (form) => {
+  const qual = form?.dataset.gerador;
+  if (qual === 'motion') return GRADES_PILOTO.motion;
+  if (qual === 'carrossel' && form.elements.estilo_visual?.value === 'bento') return GRADES_PILOTO.bento;
+  if (qual === 'pagina' && form.elements.estilo?.value === 'cardapio') return GRADES_PILOTO.cardapio;
+  return null;
+};
+const lumHex = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+const contrasteHex = (a, b) => { const [x, y] = [lumHex(a), lumHex(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
 // Biblioteca por tipo de formato: landing page, cardápio e perfil
 // pessoal, cada um com formato pronto. As abas trocam formato, briefing
@@ -749,16 +822,83 @@ function atualizarPaleta(form, preset, valores = {}) {
   const salvo = form.elements.paleta;
   const cores = CORES_PALETA[form.dataset.gerador] || CORES_PALETA.pagina;
   const autoPreset = form.dataset.gerador === 'pagina' ? 'estilo' : 'ia';
+  const grade = gradePilotoDe(form);
   const atual = Object.fromEntries(cores.map(([k]) => [k, /^#[0-9a-f]{6}$/i.test(String(valores[k] || '')) ? valores[k] : PALETAS_UI.marca[k]]));
-  bloco.querySelector('[data-paleta-preset]').value = preset;
-  mapa.hidden = preset === autoPreset;
+  // Tom da grade não é opção do seletor antigo: ele mostra "Personalizada"
+  // e o preset de verdade fica no campo escondido, como sempre.
+  bloco.querySelector('[data-paleta-preset]').value = preset.startsWith('tom-') ? 'personalizada' : preset;
+  mapa.hidden = preset === autoPreset || (grade && preset === grade.presetPadrao);
   for (const [k] of cores) bloco.querySelector(`[data-paleta-cor="${k}"]`).value = atual[k];
   salvo.value = JSON.stringify(preset === autoPreset ? { preset } : { preset, ...atual });
-  bloco.querySelector('[data-paleta-ajuda]').textContent = preset === autoPreset
+  // Trava de contraste do piloto: avisa na hora se o ajuste fino deixou o
+  // texto ou o destaque ilegível sobre o fundo (o servidor também ajusta
+  // motion e carrossel; no cardápio o fundo é o preto do quadro-negro).
+  let aviso = '';
+  if (grade && preset !== autoPreset && preset !== grade.presetPadrao) {
+    const fundo = grade.id === 'cardapio' ? '#000000' : atual.fundo;
+    const texto = grade.id === 'cardapio' ? atual.principal : atual.texto;
+    if (contrasteHex(texto, fundo) < 4.5 || contrasteHex(atual.destaque, fundo) < 3) aviso = ' Contraste baixo nessa combinação: pode ficar difícil de ler.';
+  }
+  bloco.querySelector('[data-paleta-ajuda]').textContent = (preset === autoPreset
     ? (autoPreset === 'estilo' ? 'Cada estilo aplica sua própria paleta.' : 'A IA escolhe uma paleta legível para o conteúdo.')
-    : 'Toque em qualquer cor para ajustar o mapa.';
+    : grade && preset === grade.presetPadrao ? 'Cores padrão do estilo. Toque num tom para trocar.'
+    : 'Toque em qualquer cor para ajustar o mapa.') + aviso;
+  pintarGrade(form);
 }
 
+// Grade piloto: padrão em amostras nomeadas, tons clicáveis, mini-prévia
+// que repinta com a escolha e botão de volta ao padrão. Fora dos 3
+// contextos do piloto, o bloco some e o campo antigo aparece como era.
+function pintarGrade(form) {
+  const caixa = form.querySelector('[data-grade-piloto]');
+  if (!caixa) return;
+  const grade = gradePilotoDe(form);
+  const seletor = form.querySelector('[data-paleta-preset]');
+  if (!grade) { caixa.innerHTML = ''; caixa.hidden = true; if (seletor) seletor.hidden = false; return; }
+  caixa.hidden = false;
+  if (seletor) seletor.hidden = true;
+  const cores = CORES_PALETA[form.dataset.gerador] || CORES_PALETA.pagina;
+  const salva = parsePaleta(form.elements.paleta.value);
+  const padraoAtivo = salva.preset === grade.presetPadrao || salva.preset === 'ia' || salva.preset === 'estilo';
+  const valores = Object.fromEntries(cores.map(([k]) => [k, /^#[0-9a-f]{6}$/i.test(String(salva[k] || '')) && !padraoAtivo ? salva[k] : grade.padrao[k]]));
+  const previa = grade.previa(valores);
+  const amostra = (cor, nome) => `<span class="ia-grade-amostra"><i style="background:${esc(cor)}"></i><span>${esc(nome)}<small>${esc(cor)}</small></span></span>`;
+  const faixa = (mapa) => cores.map(([k]) => `<i style="background:${esc(mapa[k])}"></i>`).join('');
+  caixa.innerHTML = `<div class="ia-grade">
+      <div class="ia-grade-cab"><b>Cores do estilo · ${esc(grade.nome)}</b>
+        <button type="button" class="ia-grade-voltar" data-grade-padrao${padraoAtivo ? ' disabled' : ''}>Voltar ao padrão</button></div>
+      <div class="ia-grade-previa" style="background:${esc(previa.fundo)};color:${esc(previa.texto)}" aria-hidden="true">
+        <span class="ia-grade-previa-titulo">Aa</span>
+        <span class="ia-grade-previa-linha" style="background:${esc(previa.suave)}"></span>
+        <span class="ia-grade-previa-pilula" style="background:${esc(previa.destaque)}"></span>
+      </div>
+      <div class="ia-grade-padrao" aria-label="Grade padrão do estilo">${cores.map(([k, nome]) => amostra(grade.padrao[k], nome)).join('')}</div>
+      <div class="ia-grade-tons" role="group" aria-label="Tons do estilo">
+        <button type="button" class="ia-grade-tom${padraoAtivo ? ' ativo' : ''}" data-grade-padrao aria-pressed="${padraoAtivo}"><span class="ia-grade-faixa">${faixa(grade.padrao)}</span>Padrão do estilo</button>
+        ${grade.tons.map((tom) => {
+          const ativo = salva.preset === `tom-${grade.id}-${tom.id}` && cores.every(([k]) => String(salva[k] || '').toLowerCase() === tom.cores[k]);
+          return `<button type="button" class="ia-grade-tom${ativo ? ' ativo' : ''}" data-grade-tom="${esc(tom.id)}" aria-pressed="${ativo}"><span class="ia-grade-faixa">${faixa(tom.cores)}</span>${esc(tom.nome)}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function sincronizarGrade(form) {
+  const grade = gradePilotoDe(form);
+  const salva = parsePaleta(form.elements.paleta.value);
+  const preset = String(salva.preset || '');
+  if (grade) {
+    const tomDaGrade = preset.startsWith(`tom-${grade.id}-`);
+    if (preset === 'ia' || preset === 'estilo' || (preset.startsWith('tom-') && !tomDaGrade)) {
+      atualizarPaleta(form, grade.presetPadrao, PALETAS_UI[grade.presetPadrao] || {});
+      return;
+    }
+    atualizarPaleta(form, preset || grade.presetPadrao, salva);
+  } else {
+    if (preset.startsWith('tom-')) atualizarPaleta(form, form.dataset.gerador === 'pagina' ? 'estilo' : 'ia', {});
+    else pintarGrade(form);
+  }
+}
 async function gerador(qual) {
   await prepararMidia();
   const G = GER[qual];
@@ -787,7 +927,7 @@ async function gerador(qual) {
     if (f.tipo === 'paleta') {
       const salvaPaleta = parsePaleta(salvo[f.id]);
       const autoPreset = qual === 'pagina' ? 'estilo' : 'ia';
-      const preset = [autoPreset, ...Object.keys(PALETAS_UI), 'personalizada'].includes(salvaPaleta.preset) ? salvaPaleta.preset : f.padrao;
+      const preset = [autoPreset, ...Object.keys(PALETAS_UI), 'personalizada'].includes(salvaPaleta.preset) || /^tom-(cardapio|bento|motion)-/.test(String(salvaPaleta.preset || '')) ? salvaPaleta.preset : f.padrao;
       const base = PALETAS_UI[preset] || PALETAS_UI.marca;
       const cores = CORES_PALETA[qual] || CORES_PALETA.pagina;
       const valores = Object.fromEntries(cores.map(([k]) => [k, /^#[0-9a-f]{6}$/i.test(String(salvaPaleta[k] || '')) ? salvaPaleta[k] : base[k]]));
@@ -795,10 +935,11 @@ async function gerador(qual) {
       const salva = automatico ? { preset } : { preset, ...valores };
       return `<div class="campo${qual === 'pagina' ? '' : ' inteiro'}"><label for="paleta-preset-${qual}">${esc(f.rotulo)}</label>
         <div class="ia-paleta" data-paleta-bloco>
+          <div data-grade-piloto hidden></div>
           <select id="paleta-preset-${qual}" data-paleta-preset aria-label="Conjunto de cores">
             <option value="${autoPreset}"${automatico ? ' selected' : ''}>${qual === 'pagina' ? 'Usar as cores do estilo' : 'Deixar a IA escolher'}</option>
             ${Object.entries(PALETAS_UI).map(([k, p]) => `<option value="${k}"${preset === k ? ' selected' : ''}>${esc(p.nome)}</option>`).join('')}
-            <option value="personalizada"${preset === 'personalizada' ? ' selected' : ''}>Personalizada</option>
+            <option value="personalizada"${preset === 'personalizada' || preset.startsWith('tom-') ? ' selected' : ''}>Personalizada</option>
           </select>
           <div class="ia-paleta-mapa"${automatico ? ' hidden' : ''}>${cores.map(([k, nome]) => `<label><span>${nome}</span><input type="color" value="${valores[k]}" data-paleta-cor="${k}" aria-label="${nome}"></label>`).join('')}</div>
           <input type="hidden" name="paleta" value="${esc(JSON.stringify(salva))}">
@@ -924,15 +1065,33 @@ function montarGerador(el, qual, sinal) {
       atualizarDicaMidiaLP(form, estiloTipo);
       const midiaBloco = form.querySelector('[data-midia-bloco]');
       if (midiaBloco) midiaBloco.outerHTML = midiaHTML(qual, estiloTipo);
+      sincronizarGrade(form);
     }, { signal: sinal });
   }
   let atual = C.lembrado(`${G.chave}-resultado`);
   if (atual) ligarResultado(saida, qual, atual);
+  // Grade piloto: pinta ao abrir e sincroniza o mapa de ajuste fino com o
+  // padrão do estilo (sem trocar o que já estava salvo no briefing).
+  sincronizarGrade(form);
+  form.addEventListener('click', (e) => {
+    const grade = gradePilotoDe(form);
+    if (!grade) return;
+    if (e.target.closest('[data-grade-padrao]')) {
+      atualizarPaleta(form, grade.presetPadrao, PALETAS_UI[grade.presetPadrao] || {});
+      return;
+    }
+    const botaoTom = e.target.closest('[data-grade-tom]');
+    const tom = botaoTom && grade.tons.find((t) => t.id === botaoTom.dataset.gradeTom);
+    if (tom) atualizarPaleta(form, `tom-${grade.id}-${tom.id}`, tom.cores);
+  });
   form.addEventListener('input', (e) => {
     const color = e.target.closest('[data-paleta-cor]');
     if (!color) return;
     const atual = parsePaleta(form.elements.paleta.value);
-    atualizarPaleta(form, 'personalizada', { ...atual, [color.dataset.paletaCor]: color.value });
+    // Ajuste fino depois de um tom mantém o preset do tom: é ele que diz
+    // ao desenho (bento) que a paleta escolhida deve repintar o estilo.
+    const preset = String(atual.preset || '').startsWith('tom-') ? atual.preset : 'personalizada';
+    atualizarPaleta(form, preset, { ...atual, [color.dataset.paletaCor]: color.value });
   });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'estilo') {
@@ -946,7 +1105,9 @@ function montarGerador(el, qual, sinal) {
       atualizarDicaMidiaLP(form, e.target.value);
       const midiaBloco = form.querySelector('[data-midia-bloco]');
       if (midiaBloco) midiaBloco.outerHTML = midiaHTML(qual, e.target.value);
+      sincronizarGrade(form);
     }
+    if (e.target.name === 'estilo_visual') sincronizarGrade(form);
     const preset = e.target.closest('[data-paleta-preset]');
     if (preset) {
       const atual = parsePaleta(form.elements.paleta.value);
@@ -1075,10 +1236,14 @@ function montarGerador(el, qual, sinal) {
       core.parar();
       if (r.ok) {
         if (qual === 'carrossel' && r.paleta) C.lembrar('ia-carrossel-set', 'sua');
-        atual = r;
-        try { C.lembrar(`${G.chave}-resultado`, r); } catch { /* sem espaço no navegador: fica só nesta tela */ }
-        saida.innerHTML = resultado(qual, r);
-        ligarResultado(saida, qual, r);
+        // O estilo visual e o @ escolhidos no briefing ficam no resultado:
+        // é o que a renderização dos slides lê ao reabrir a tela.
+        atual = qual === 'carrossel'
+          ? { ...r, estilo_visual: ESTILOS_CARROSSEL[r.estilo_visual] ? r.estilo_visual : (briefing.estilo_visual || 'versao-boa'), instagram: r.instagram || briefing.instagram || '' }
+          : r;
+        try { C.lembrar(`${G.chave}-resultado`, atual); } catch { /* sem espaço no navegador: fica só nesta tela */ }
+        saida.innerHTML = resultado(qual, atual);
+        ligarResultado(saida, qual, atual);
         saida.scrollIntoView({ block: 'start', behavior: 'smooth' });
       } else if (r.motivo === 'limite') {
         saida.innerHTML = limiteHTML(r.uso, qual === 'pagina' ? ({ cardapio: 'cardapio', 'perfil-pessoal': 'perfil' }[form.dataset.tipoFormato] || 'pagina') : qual); semLimite('geracao');
@@ -1179,7 +1344,7 @@ const ROT_FORMATO = { '9:16': 'Reels/Stories 9:16', '1:1': 'Feed 1:1', '16:9': '
 function resultadoMotion(r) {
   return `<section class="card pad ia-motion">
       <div class="ia-lp-cab"><div><span class="rotulo">Animação pronta</span><h2>${esc(r.titulo)}</h2>
-        <p class="fraco">${esc(ROT_FORMATO[r.formato] || r.formato)} · ${r.duracao} segundos · ${esc(r.estilo || '')}</p></div>
+        <p class="fraco">${esc(ROT_FORMATO[r.formato] || r.formato)} · ${r.duracao} segundos · ${esc(r.estilo || '')}${r.template === 'produto-hero' ? ' · Produto hero (piloto HTML)' : ''}</p></div>
         <div class="acoes"><button class="btn acao" data-video>${ic('download')}Baixar vídeo</button><button class="btn" data-baixar="html">${ic('file-text')}Baixar HTML</button>
           <button class="btn fantasma" data-de-novo>${ic('refresh-cw')}Gerar de novo</button></div></div>
       <div class="ia-palco f-${String(r.formato).replace(':', 'x')}"><iframe title="Prévia da animação" sandbox="allow-scripts"></iframe></div>
@@ -1256,10 +1421,10 @@ function caber(ctx, txt, peso, fam, tam, larg, maxAlt, lh = 1.12) {
     const linhas = []; let atual = '';
     for (const p of palavras) { const teste = atual ? `${atual} ${p}` : p; if (atual && ctx.measureText(teste).width > larg) { linhas.push(atual); atual = p; } else atual = teste; }
     if (atual) linhas.push(atual);
-    if (linhas.length * t * lh <= maxAlt && linhas.every((l) => ctx.measureText(l).width <= larg)) return { t, linhas, lh: t * lh, alt: linhas.length * t * lh };
+    if (linhas.length * t * lh <= maxAlt && linhas.every((l) => ctx.measureText(l).width <= larg)) return { t, linhas, lh: t * lh, alt: linhas.length * t * lh, largura: larg };
   }
   ctx.font = `${peso} 18px ${fam}`;
-  return { t: 18, linhas: [palavras.join(' ')], lh: 20, alt: 20 };
+  return { t: 18, linhas: [palavras.join(' ')], lh: 20, alt: 20, largura: larg };
 }
 function escrever(ctx, L, x, y, cor, peso, fam, alinhar = 'left') {
   ctx.font = `${peso} ${L.t}px ${fam}`; ctx.fillStyle = cor; ctx.textAlign = alinhar; ctx.textBaseline = 'top';
@@ -1279,33 +1444,44 @@ const slidesDe = (r) => [{ tipo: 'capa', ...r.capa }, ...r.slides.map((s) => ({ 
 // Ícone Lucide como imagem, na cor pedida (o mesmo conjunto do site)
 const iconeImg = (nome, cor, traco = 1.8) => carregarImg((nome = ICONES[nome] ? nome : 'sparkles') && ICONES[nome] ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="${traco}" stroke-linecap="round" stroke-linejoin="round">${ICONES[nome]}</svg>`)}` : null);
 const alfa = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
+const mixHex = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
 const tinta = (h) => (luz(h) > 0.5 ? '#141414' : '#ffffff');
 // Fundo com profundidade: anéis, grade de pontos e um brilho; muda de lado a cada slide para o carrossel não ficar igual
-function decorar(ctx, S, i, W, H) {
+function decorar(ctx, S, i, W, H, elemento) {
   const lado = i % 2 ? W - 120 : 120;
   const g = ctx.createRadialGradient(lado, 180, 0, lado, 180, 760); g.addColorStop(0, alfa(S.fundo2, 0.95)); g.addColorStop(1, alfa(S.fundo2, 0));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = alfa(S.destaque, 0.14); ctx.lineWidth = 3;
-  for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(i % 2 ? 60 : W - 60, H - 120, 150 * k, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.fillStyle = alfa(S.suave, 0.28);
-  for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) { ctx.beginPath(); ctx.arc((i % 2 ? 90 : W - 330) + x * 44, 96 + y * 44, 4.5, 0, Math.PI * 2); ctx.fill(); }
+  const tipo = elemento || ['aneis', 'pontos', 'arco', 'grade', 'onda'][i % 5];
+  ctx.strokeStyle = alfa(S.destaque, 0.16); ctx.lineWidth = 3;
+  if (tipo === 'pontos' || tipo === 'grade') {
+    ctx.fillStyle = alfa(S.suave, 0.3);
+    for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) { ctx.beginPath(); ctx.arc((i % 2 ? 80 : W - 350) + x * 44, 90 + y * 44, tipo === 'grade' ? 3 : 5, 0, Math.PI * 2); ctx.fill(); }
+    if (tipo === 'grade') for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(70, H - 360 + k * 54); ctx.lineTo(W - 70, H - 360 + k * 54); ctx.stroke(); }
+  } else if (tipo === 'onda') {
+    for (let k = 0; k < 4; k++) { ctx.beginPath(); for (let x = 0; x <= W; x += 18) ctx.lineTo(x, H - 250 + k * 42 + Math.sin((x / W) * Math.PI * 2 + k) * 24); ctx.stroke(); }
+  } else if (tipo === 'arco') {
+    for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(W / 2, H + 80, 260 + k * 130, Math.PI, Math.PI * 2); ctx.stroke(); }
+  } else {
+    for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(i % 2 ? 60 : W - 60, H - 120, 150 * k, 0, Math.PI * 2); ctx.stroke(); }
+  }
 }
 function cartao(ctx, x, y, w, h, S, cor = S.fundo2, borda = S.destaque) {
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 40); ctx.fillStyle = cor; ctx.fill(); ctx.restore();
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 40); ctx.strokeStyle = alfa(borda, 0.35); ctx.lineWidth = 3; ctx.stroke();
 }
-async function selo(ctx, nome, x, y, tam, fundo, cor) {
-  ctx.beginPath(); ctx.roundRect(x, y, tam, tam, tam * 0.28); ctx.fillStyle = fundo; ctx.fill();
+async function selo(ctx, nome, x, y, tam, fundo, cor, forma) {
+  ctx.beginPath(); ctx.roundRect(x, y, tam, tam, forma === 'circulo' ? tam / 2 : tam * 0.28); ctx.fillStyle = fundo; ctx.fill();
   const im = await iconeImg(nome, cor); if (im) ctx.drawImage(im, x + tam * 0.2, y + tam * 0.2, tam * 0.6, tam * 0.6);
 }
 // Título com as palavras de destaque pintadas na cor de destaque
-function escreverRico(ctx, L, x, y, cor, corD, dest, peso, fam) {
+function escreverRico(ctx, L, x, y, cor, corD, dest, peso, fam, alinhar = 'left') {
   const alvo = new Set(String(dest || '').toLowerCase().split(/\s+/).filter(Boolean).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')));
   ctx.font = `${peso} ${L.t}px ${fam}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   const esp = ctx.measureText(' ').width;
   L.linhas.forEach((l, k) => {
-    let cx = x;
+    const larguraLinha = l.split(' ').reduce((t, w) => t + ctx.measureText(w).width, 0) + esp * Math.max(0, l.split(' ').length - 1);
+    let cx = alinhar === 'center' ? x + (L.largura - larguraLinha) / 2 : alinhar === 'right' ? x + L.largura - larguraLinha : x;
     for (const w of l.split(' ')) { ctx.fillStyle = alvo.has(w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')) ? corD : cor; ctx.fillText(w, cx, y + k * L.lh); cx += ctx.measureText(w).width + esp; }
   });
 }
@@ -1313,7 +1489,850 @@ function progresso(ctx, i, total, S, W, H, M) {
   const w = 44, gap = 14, x0 = W / 2 - (total * w + (total - 1) * gap) / 2;
   for (let k = 0; k < total; k++) { ctx.beginPath(); ctx.roundRect(x0 + k * (w + gap), H - M + 2, w, 10, 5); ctx.fillStyle = k === i ? S.destaque : alfa(S.suave, 0.3); ctx.fill(); }
 }
-async function desenharSlide(cv, r, i, S, m, fotoEscolhida) {
+// ---------- Carrossel: estilos 2027 aprovados (Panorâmico, Editorial, Bento) ----------
+// Mesma regra da versão boa: canvas 1080×1350 e o PNG sai do mesmo canvas.
+// Só entra dado gerado do briefing (capa, slides, final, formato) e foto real
+// (a escolhida no slide, a enviada pela pessoa ou a arte/foto b64 retornada);
+// sem foto, o slot vira bloco gráfico do estilo. Nada de número ou depoimento
+// de exemplo das prévias. Marca e @ são trocáveis na edição do resultado.
+const ESTILOS_CARROSSEL = { 'versao-boa': 'Versão boa', panoramico: 'Panorâmico', editorial: 'Editorial', bento: 'Bento 2027', educacional: 'Educacional' };
+const estiloCarrosselDe = (r) => {
+  const v = r?.estilo_visual || C.lembrado('ia-carrossel-briefing')?.estilo_visual;
+  return ESTILOS_CARROSSEL[v] ? v : 'versao-boa';
+};
+const marcaDe = (r) => String(r?.marca || r?.negocio || r?.titulo || '').trim();
+const handleDe = (r) => {
+  const bruto = String(r?.instagram || r?.handle || C.lembrado('ia-carrossel-briefing')?.instagram || '').trim();
+  const limpo = bruto.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?\s]/)[0];
+  return limpo ? `@${limpo}` : marcaDe(r);
+};
+const maiusc = (t) => String(t || '').toLocaleUpperCase('pt-BR');
+const rotulosAntes = (r) => ({ 'Erro x certo': ['Erro', 'Certo'], 'Mito x verdade': ['Mito', 'Verdade'], 'Antes e depois': ['Antes', 'Depois'] }[r?.formato] || ['Antes', 'Agora']);
+const espacar = (ctx, px) => { try { ctx.letterSpacing = `${px}px`; } catch { /* navegador sem letterSpacing no canvas */ } };
+// Foto real do slide: a escolhida na edição, a enviada pela pessoa ou a
+// arte/foto em b64 que veio no resultado (capa, slide ou lista de fotos).
+async function fotoDoSlide(r, s, i, m, fotoEscolhida) {
+  const dataImg = (im) => (im?.b64 ? `data:${im.tipo || 'image/jpeg'};base64,${im.b64}` : null);
+  let src = fotoEscolhida || null;
+  if (!src && s.tipo === 'capa') {
+    const indice = Number.isInteger(r.foto_usuario) ? r.foto_usuario : 0;
+    src = m.imagens?.[indice] || dataImg(r.imagem || r.arte || r.foto) || dataImg(r.fotos?.[0]);
+  } else if (!src && s.tipo === 'miolo') {
+    const fotosDela = (m.imagens || []).slice(1);
+    const fotoUsuario = Number.isInteger(s.foto_usuario) ? m.imagens?.[s.foto_usuario] : fotosDela[i - 1];
+    src = fotoUsuario || dataImg(s.imagem || s.foto || s.arte) || dataImg(r.fotos?.[i]);
+  } else if (!src) {
+    src = m.imagens?.[1] || m.imagens?.[0] || dataImg(s.imagem || s.foto || s.arte) || dataImg(r.fotos?.[i]);
+  }
+  return carregarImg(src);
+}
+// Slot de foto: foto real recortada no formato do estilo; sem foto, bloco
+// gráfico com o ícone do slide (nunca imagem de exemplo).
+async function fotoOuGrafico(ctx, foto, x, y, w, h, raio, icone, corA, corB, corIcone) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.clip();
+  if (foto) cobrirImg(ctx, foto, x, y, w, h);
+  else {
+    const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, corA); g.addColorStop(1, corB);
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    const im = await iconeImg(icone || 'sparkles', corIcone, 1.1);
+    const tam = Math.min(w, h) * 0.52;
+    if (im) ctx.drawImage(im, x + (w - tam) / 2, y + (h - tam) / 2, tam, tam);
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 2; ctx.stroke();
+}
+// Tile de vidro (Bento) e card glass (Panorâmico): mesmo desenho, raio muda
+function vidro(ctx, x, y, w, h, raio = 30) {
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, 'rgba(255,255,255,.14)'); g.addColorStop(0.55, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(255,255,255,.08)');
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.24)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + raio, y + 1.5); ctx.lineTo(x + w - raio, y + 1.5);
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.stroke();
+}
+// Topo mono dos estilos escuros: logo ou marca à esquerda, página em pílula
+function topoMono(ctx, info, cor, corBorda) {
+  const { W, M, i, total, marca, logo, mono } = info;
+  if (logo) {
+    const h = 58, w = Math.min(280, logo.naturalWidth * h / logo.naturalHeight);
+    ctx.drawImage(logo, M, 64, w, w * logo.naturalHeight / logo.naturalWidth);
+  } else {
+    const rot = caber(ctx, maiusc(marca), 700, mono, 34, 560, 44, 1.1);
+    espacar(ctx, 3); escrever(ctx, rot, M, 72, cor, 700, mono); espacar(ctx, 0);
+  }
+  const pg = `${String(i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  ctx.font = `700 28px ${mono}`; const w = ctx.measureText(pg).width + 52;
+  ctx.beginPath(); ctx.roundRect(W - M - w, 62, w, 58, 29); ctx.strokeStyle = corBorda; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = cor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pg, W - M - w / 2, 93);
+}
+function rodapeMono(ctx, info, cor, corAcido) {
+  const { W, H, M, i, total, handle, mono } = info;
+  ctx.font = `500 29px ${mono}`; ctx.textBaseline = 'alphabetic'; espacar(ctx, 2);
+  ctx.fillStyle = cor; ctx.textAlign = 'left'; ctx.fillText(handle, M, H - 92);
+  ctx.fillStyle = corAcido; ctx.textAlign = 'right';
+  ctx.fillText(i === total - 1 ? 'SALVA ↗' : 'ARRASTA →', W - M, H - 92);
+  espacar(ctx, 0);
+}
+
+// Panorâmico "Horizonte": fundo, palavra gigante e rota são um canvas só,
+// deslocado por slide — a emenda some no swipe e cada PNG é a sua fatia.
+async function desenharPanoramico(ctx, info) {
+  const { r, s, i, total, W, H, M, disp, corpo, mono, foto } = info;
+  const ACIDO = '#d8ff3d', TINTA = '#f4f1ea', SUAVE = 'rgba(244,241,234,.86)';
+  const totalW = total * W, dx = -i * W;
+  const base = ctx.createLinearGradient(dx, 0, dx + totalW, H);
+  base.addColorStop(0, '#0b0a1e'); base.addColorStop(0.3, '#101736'); base.addColorStop(0.55, '#0a1a2e');
+  base.addColorStop(0.78, '#1c1030'); base.addColorStop(1, '#0b0a1e');
+  ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+  // Aurora contínua: os focos moram no canvas largo, não no slide
+  const focos = [[0.1, 0.78, 620, 'rgba(124,92,255,.75)'], [0.32, 0.12, 540, 'rgba(55,224,255,.5)'],
+    [0.55, 0.88, 580, 'rgba(255,92,57,.55)'], [0.78, 0.15, 520, 'rgba(216,255,61,.38)'], [0.96, 0.8, 620, 'rgba(124,92,255,.7)']];
+  for (const [fx, fy, raio, cor] of focos) {
+    const cx = fx * totalW + dx, cy = fy * H;
+    if (cx < -raio || cx > W + raio) continue;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, raio);
+    g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // Palavra gigante vazada cruzando as emendas: a maior palavra da capa
+  const palavra = (String(r.capa?.titulo || info.marca).split(/\s+/).map((p) => p.replace(/[^\p{L}\p{N}]/gu, ''))
+    .sort((a, b) => b.length - a.length)[0] || info.marca);
+  const gigante = maiusc(palavra);
+  ctx.font = `900 330px ${disp}`;
+  const largG = ctx.measureText(gigante).width;
+  const tamG = Math.min(330, (totalW * 0.94 / Math.max(largG, 1)) * 330);
+  ctx.font = `900 ${tamG}px ${disp}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.strokeStyle = 'rgba(244,241,234,.2)'; ctx.lineWidth = 2;
+  ctx.strokeText(gigante, (totalW - ctx.measureText(gigante).width) / 2 + dx, 452);
+  // Rota tracejada contínua, com um nó por slide
+  const nos = Array.from({ length: total }, (_, k) => [(k + 0.5) * W, k % 2 ? 330 : 1010]);
+  ctx.save(); ctx.translate(dx, 0);
+  ctx.beginPath(); ctx.moveTo(-60, 980);
+  nos.forEach(([x, y], k) => {
+    const [px, py] = k ? nos[k - 1] : [-60, 980];
+    ctx.quadraticCurveTo(px + W * 0.42, py, x, y);
+  });
+  ctx.quadraticCurveTo(totalW - W * 0.1, nos[total - 1][1], totalW + 60, 700);
+  ctx.setLineDash([12, 10]); ctx.strokeStyle = 'rgba(216,255,61,.55)'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+  for (const [x, y] of nos) {
+    ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a0a12'; ctx.fill(); ctx.strokeStyle = ACIDO; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.restore();
+  topoMono(ctx, info, TINTA, 'rgba(244,241,234,.4)');
+  const larg = W - 2 * M;
+  const kicker = (txt, y) => {
+    const L = caber(ctx, maiusc(txt), 700, mono, 30, larg, 40, 1.1);
+    espacar(ctx, 5); escrever(ctx, L, M, y, ACIDO, 700, mono); espacar(ctx, 0);
+    return y + L.alt + 22;
+  };
+  // Órbita com foto real (ou gráfico) cruzando a borda direita, como na prévia
+  const orbita = async (cy, diametro, icone) => {
+    const cx = W - diametro * 0.18, raio = diametro / 2;
+    if (typeof ctx.createConicGradient === 'function') {
+      const g = ctx.createConicGradient(3.6, cx, cy);
+      g.addColorStop(0, '#7c5cff'); g.addColorStop(0.35, '#37e0ff'); g.addColorStop(0.62, ACIDO);
+      g.addColorStop(0.85, '#ff5c39'); g.addColorStop(1, '#7c5cff');
+      ctx.beginPath(); ctx.arc(cx, cy, raio, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    }
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, raio * 0.84, 0, Math.PI * 2); ctx.clip();
+    if (foto) cobrirImg(ctx, foto, cx - raio * 0.84, cy - raio * 0.84, diametro * 0.84, diametro * 0.84);
+    else {
+      ctx.fillStyle = '#0d0c22'; ctx.fillRect(cx - raio, cy - raio, diametro, diametro);
+      const im = await iconeImg(icone || 'sparkles', ACIDO, 1.1);
+      if (im) ctx.drawImage(im, cx - raio * 0.42, cy - raio * 0.42, diametro * 0.42, diametro * 0.42);
+    }
+    ctx.restore();
+  };
+  if (s.tipo === 'capa' || s.tipo === 'final') {
+    await orbita(372, 440, s.icone);
+    let y = kicker(r.formato || info.marca, 580);
+    const tit = caber(ctx, maiusc(s.titulo), 900, disp, 104, larg, 290, 0.98);
+    escreverRico(ctx, tit, M, y, TINTA, ACIDO, maiusc(s.destaque), 900, disp); y += tit.alt + 30;
+    const sub = caber(ctx, s.tipo === 'capa' ? s.subtitulo : s.texto, 500, corpo, 42, larg - 60, 120, 1.3);
+    escrever(ctx, sub, M, y, SUAVE, 500, corpo); y += sub.alt + 36;
+    if (s.tipo === 'final' && s.cta) pilula(ctx, s.cta, M, Math.min(y, H - 250), { destaque: ACIDO }, corpo);
+  } else {
+    let y = kicker(`${String(i).padStart(2, '0')} · ${r.formato || ''}`, 196);
+    const tit = caber(ctx, maiusc(s.titulo), 900, disp, 88, larg, 240, 0.98);
+    escreverRico(ctx, tit, M, y, TINTA, ACIDO, maiusc(s.destaque), 900, disp); y += tit.alt + 34;
+    const fh = s.antes ? 236 : 302;
+    await fotoOuGrafico(ctx, foto, M, y, larg, fh, 36, s.icone, '#3a2a8f', '#0a3a4a', ACIDO);
+    await selo(ctx, s.icone || 'sparkles', W - M - 118, y + fh - 118, 96, ACIDO, '#0a0a12');
+    y += fh + 34;
+    if (s.antes) {
+      const [rotA, rotB] = rotulosAntes(r);
+      const a = caber(ctx, s.antes, 500, corpo, 40, larg - 210, 92, 1.25);
+      const b = caber(ctx, s.texto, 600, corpo, 42, larg - 210, 92, 1.25);
+      vidro(ctx, M, y, larg, a.alt + 56, 28);
+      ctx.font = `700 28px ${mono}`; ctx.fillStyle = SUAVE; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(maiusc(rotA), M + 38, y + 28);
+      escrever(ctx, a, M + 190, y + 28, SUAVE, 500, corpo);
+      y += a.alt + 76;
+      vidro(ctx, M, y, larg, b.alt + 56, 28);
+      ctx.font = `700 28px ${mono}`; ctx.fillStyle = ACIDO; ctx.fillText(maiusc(rotB), M + 38, y + 28);
+      escrever(ctx, b, M + 190, y + 28, TINTA, 600, corpo);
+    } else {
+      const txt = caber(ctx, s.texto, 500, corpo, 44, larg - 84, 230, 1.32);
+      vidro(ctx, M, y, larg, txt.alt + 72, 28);
+      escrever(ctx, txt, M + 42, y + 36, TINTA, 500, corpo);
+    }
+  }
+  rodapeMono(ctx, info, SUAVE, ACIDO);
+  ctx.beginPath(); ctx.roundRect(M, H - 58, larg, 6, 3); ctx.fillStyle = 'rgba(244,241,234,.18)'; ctx.fill();
+  ctx.beginPath(); ctx.roundRect(M, H - 58, larg * (i + 1) / total, 6, 3); ctx.fillStyle = ACIDO; ctx.fill();
+}
+
+// Editorial "Manifesto": papel, tinta e uma cor ácida; grade de filetes,
+// grotesk gigante, palavra de destaque em serifada itálica, foto duotone.
+function escreverManifesto(ctx, L, x, y, cor, acido, dest, fam, serif) {
+  const alvo = new Set(String(dest || '').toLowerCase().split(/\s+/).filter(Boolean).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')));
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  L.linhas.forEach((linha, k) => {
+    let cx = x;
+    for (const w of linha.split(' ')) {
+      const destaque = alvo.has(w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''));
+      ctx.font = destaque ? `italic 600 ${L.t * 0.94}px ${serif}` : `900 ${L.t}px ${fam}`;
+      ctx.fillStyle = destaque ? acido : cor;
+      ctx.fillText(w, cx, y + k * L.lh);
+      cx += ctx.measureText(w).width + L.t * 0.26;
+    }
+  });
+}
+async function celulaDuotone(ctx, info, x, y, w, h, negativo) {
+  const { foto, s, i, mono } = info;
+  const PAPEL = '#f2efe6', TINTA = '#111110', ACIDO = '#ff4d00';
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (foto) {
+    try { ctx.filter = negativo ? 'invert(1) grayscale(1) contrast(1.2)' : 'grayscale(.55) contrast(1.15)'; } catch { /* sem filtro: foto normal */ }
+    cobrirImg(ctx, foto, x, y, w, h);
+    try { ctx.filter = 'none'; } catch { /* idem */ }
+    ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = 'rgba(255,77,0,.35)'; ctx.fillRect(x, y, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  } else {
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, '#3a3a38'); g.addColorStop(0.65, TINTA); g.addColorStop(1, ACIDO);
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    const im = await iconeImg(s.icone || 'sparkles', PAPEL, 1.1);
+    const tam = Math.min(w, h) * 0.5;
+    if (im) ctx.drawImage(im, x + (w - tam) / 2, y + (h - tam) / 2, tam, tam);
+  }
+  ctx.restore();
+  ctx.strokeStyle = negativo ? PAPEL : TINTA; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+  // Legenda da figura: só estrutura (número da figura e marca), sem texto inventado
+  const cap = `FIG.${String(i + 1).padStart(2, '0')} — ${maiusc(info.marca)}`;
+  ctx.font = `500 23px ${mono}`;
+  const cw = Math.min(w, ctx.measureText(cap).width + 36);
+  ctx.fillStyle = negativo ? TINTA : PAPEL; ctx.fillRect(x, y + h - 52, cw, 52);
+  ctx.strokeRect(x, y + h - 52, cw, 52);
+  ctx.fillStyle = negativo ? PAPEL : TINTA; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(cap, x + 18, y + h - 25, cw - 36);
+}
+async function desenharEditorial(ctx, info) {
+  const { r, s, i, total, W, H, disp, corpo, mono, serif, foto } = info;
+  const PAPEL = '#f2efe6', TINTA = '#111110', ACIDO = '#ff4d00';
+  const M = 72, larg = W - 2 * M;
+  const negativo = s.tipo === 'miolo' && i === 2; // a célula negativa da prévia
+  const fundo = negativo ? TINTA : PAPEL, cor = negativo ? PAPEL : TINTA;
+  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+  if (!negativo) {
+    const g = ctx.createRadialGradient(W * 0.85, 0, 0, W * 0.85, 0, 760);
+    g.addColorStop(0, 'rgba(255,77,0,.09)'); g.addColorStop(1, 'rgba(255,77,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // Masthead + rodapé de filete, texto vertical na borda
+  if (info.logo) {
+    const h = 56, w = Math.min(280, info.logo.naturalWidth * h / info.logo.naturalHeight);
+    ctx.drawImage(info.logo, M, 52, w, w * info.logo.naturalHeight / info.logo.naturalWidth);
+  } else {
+    const rot = caber(ctx, maiusc(info.marca), 900, disp, 42, 480, 50, 1.05);
+    escrever(ctx, rot, M, 56, cor, 900, disp);
+  }
+  ctx.font = `500 25px ${mono}`; ctx.fillStyle = cor; ctx.textBaseline = 'alphabetic'; espacar(ctx, 3);
+  ctx.textAlign = 'center'; ctx.fillText(maiusc(r.formato || ''), W / 2 + 90, 92, 360);
+  ctx.textAlign = 'right'; ctx.fillText(String(i + 1).padStart(2, '0'), W - M, 92);
+  espacar(ctx, 0);
+  ctx.fillStyle = cor; ctx.fillRect(0, 128, W, 3);
+  ctx.save(); ctx.translate(W - 34, H / 2); ctx.rotate(Math.PI / 2);
+  ctx.font = `500 22px ${mono}`; ctx.textAlign = 'center'; ctx.globalAlpha = 0.65; espacar(ctx, 4);
+  ctx.fillText(maiusc(`${info.marca} · ${r.formato || ''} · ${info.marca}`), 0, 0, 900);
+  ctx.restore(); ctx.globalAlpha = 1; espacar(ctx, 0);
+  ctx.fillStyle = fundo; ctx.fillRect(0, H - 112, W, 112);
+  ctx.fillStyle = cor; ctx.fillRect(0, H - 112, W, 3);
+  ctx.font = `500 26px ${mono}`; espacar(ctx, 2);
+  ctx.textAlign = 'left'; ctx.fillText(info.handle, M, H - 46);
+  ctx.textAlign = 'center'; ctx.font = `700 26px ${mono}`;
+  ctx.fillText(`${String(i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`, W / 2, H - 46);
+  ctx.textAlign = 'right'; ctx.fillStyle = ACIDO;
+  ctx.fillText(i === total - 1 ? 'SALVA ↗' : 'ARRASTA →', W - M, H - 46);
+  espacar(ctx, 0);
+  const kicker = (txt, y) => {
+    const L = caber(ctx, maiusc(txt), 700, mono, 29, larg - 40, 38, 1.1);
+    espacar(ctx, 4); escrever(ctx, L, M, y, ACIDO, 700, mono); espacar(ctx, 0);
+    return y + L.alt + 24;
+  };
+  if (s.tipo === 'capa') {
+    // Selo inclinado com o formato + foto duotone colidindo com a manchete
+    const seloTxt = maiusc(r.formato || info.marca);
+    ctx.font = `800 30px ${corpo}`;
+    const sw = Math.min(520, ctx.measureText(seloTxt).width + 56);
+    ctx.save(); ctx.translate(M, 196); ctx.rotate(-0.035);
+    ctx.fillStyle = ACIDO; ctx.fillRect(0, 0, sw, 62);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(seloTxt, sw / 2, 33, sw - 32); ctx.restore();
+    await celulaDuotone(ctx, info, W - M - 368, 196, 368, 478, false);
+    const tit = caber(ctx, maiusc(s.titulo), 900, disp, 124, 580, 560, 0.9);
+    escreverManifesto(ctx, tit, M, 306, TINTA, ACIDO, maiusc(s.destaque), disp, serif);
+    ctx.fillStyle = TINTA; ctx.fillRect(M, 916, larg - 40, 3);
+    const sub = caber(ctx, s.subtitulo, 600, corpo, 43, 700, 190, 1.32);
+    escrever(ctx, sub, M, 952, TINTA, 600, corpo);
+    ctx.font = `500 25px ${mono}`; ctx.textAlign = 'right'; espacar(ctx, 3);
+    ctx.fillText(`${total} SLIDES`, W - M - 40, 980); espacar(ctx, 0);
+  } else if (s.tipo === 'miolo') {
+    let y = kicker(`§${i} — ${r.formato || ''}`, 196);
+    const tit = caber(ctx, maiusc(s.titulo), 900, disp, 100, larg - 60, foto && s.antes ? 240 : 320, 0.92);
+    escreverManifesto(ctx, tit, M, y, cor, ACIDO, maiusc(s.destaque), disp, serif); y += tit.alt + 40;
+    if (foto) { const fh = s.antes ? 200 : 296; await celulaDuotone(ctx, info, M, y, larg - 40, fh, negativo); y += fh + 40; }
+    const linha = async (rotulo, texto, forte) => {
+      ctx.fillStyle = cor; ctx.fillRect(M, y, larg - 40, 3);
+      ctx.font = `900 104px ${disp}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.strokeStyle = cor; ctx.lineWidth = 2.5;
+      ctx.strokeText(rotulo, M, y + 26);
+      const txt = caber(ctx, texto, forte ? 600 : 500, corpo, s.antes ? 40 : 44, larg - 260, s.antes ? 150 : 210, 1.3);
+      escrever(ctx, txt, M + 196, y + 40, cor, forte ? 600 : 500, corpo);
+      y += Math.max(140, txt.alt + 64);
+      ctx.fillStyle = cor; ctx.fillRect(M, y - 18, larg - 40, 3);
+    };
+    if (s.antes) {
+      const [rotA, rotB] = rotulosAntes(r);
+      await linha(maiusc(rotA).slice(0, 2), s.antes, false);
+      await linha(maiusc(rotB).slice(0, 2), s.texto, true);
+    } else await linha(String(i).padStart(2, '0'), s.texto, true);
+    if (!foto) await selo(ctx, s.icone || 'sparkles', W - M - 190, Math.min(y + 26, H - 330), 150, ACIDO, '#ffffff');
+  } else {
+    let y = kicker(`§${total - 1} — ${r.formato || ''}`, 196);
+    const tit = caber(ctx, maiusc(s.titulo), 900, disp, 112, larg - 40, 380, 0.92);
+    escreverManifesto(ctx, tit, M, y, TINTA, ACIDO, maiusc(s.destaque), disp, serif); y += tit.alt + 36;
+    const txt = caber(ctx, s.texto, 500, corpo, 44, larg - 120, 190, 1.32);
+    escrever(ctx, txt, M, y, TINTA, 500, corpo); y += txt.alt + 52;
+    if (s.cta) {
+      const cta = caber(ctx, maiusc(s.cta), 900, disp, 46, larg - 160, 120, 1.05);
+      const bw = Math.min(larg - 60, Math.max(...cta.linhas.map((l) => { ctx.font = `900 ${cta.t}px ${disp}`; return ctx.measureText(l).width; })) + 84);
+      const bh = cta.alt + 56, by = Math.min(y, H - 430);
+      ctx.fillStyle = ACIDO; ctx.fillRect(M + 12, by + 12, bw, bh);
+      ctx.fillStyle = TINTA; ctx.fillRect(M, by, bw, bh);
+      escrever(ctx, cta, M + 42, by + 28, PAPEL, 900, disp);
+    }
+    // Número-edição gigante vazado + faixa marquee com a chamada real
+    ctx.font = `900 520px ${disp}`; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+    ctx.strokeStyle = 'rgba(17,17,16,.26)'; ctx.lineWidth = 2.5;
+    ctx.strokeText(String(total).padStart(2, '0'), W + 30, H - 190);
+    if (s.cta) {
+      ctx.fillStyle = ACIDO; ctx.fillRect(0, H - 196, W, 62);
+      ctx.fillStyle = TINTA; ctx.fillRect(0, H - 196, W, 3); ctx.fillRect(0, H - 137, W, 3);
+      ctx.font = `900 34px ${disp}`; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const trecho = `${maiusc(s.cta)} ✦ `;
+      const tw = Math.max(ctx.measureText(trecho).width, 1);
+      for (let x = -((i * 90) % tw); x < W; x += tw) ctx.fillText(trecho, x, H - 164);
+    }
+  }
+}
+
+// Bento "Cockpit": near-black, aurora atrás, tiles de vidro; um arranjo por
+// tipo de slide. Tile grande é foto real, texto gerado ou destaque do slide —
+// nunca KPI de exemplo.
+async function desenharBento(ctx, info) {
+  const { r, s, i, total, W, H, M, disp, corpo, mono, foto } = info;
+  // Piloto de cores: o bento só repinta quando a pessoa escolheu um tom da
+  // grade (preset tom-bento-*). Sem tom, a identidade aprovada fica
+  // idêntica, mesmo com a paleta marca que o formulário já mandava.
+  const pal = parsePaleta(r.paleta);
+  const usaPaleta = String(pal.preset || '').startsWith('tom-bento-')
+    && ['fundo', 'fundo2', 'texto', 'suave', 'destaque'].every((k) => /^#[0-9a-f]{6}$/i.test(String(pal[k] || '')));
+  const ACIDO = usaPaleta ? pal.destaque : '#c8ff2e';
+  const CIANO = usaPaleta ? mixHex(pal.fundo2, pal.texto, 0.55) : '#3fe0ff';
+  const TINTA = usaPaleta ? pal.texto : '#f5f4f0';
+  const SUAVE = usaPaleta ? pal.suave : 'rgba(245,244,240,.68)';
+  const SOBRE_ACIDO = usaPaleta ? tinta(ACIDO) : '#0b0f02';
+  const GRAFICO_A = usaPaleta ? pal.fundo2 : '#2a1a6e';
+  const GRAFICO_B = usaPaleta ? mixHex(pal.fundo, pal.destaque, 0.22) : '#06303d';
+  ctx.fillStyle = usaPaleta ? pal.fundo : '#07070c'; ctx.fillRect(0, 0, W, H);
+  const focos = usaPaleta
+    ? [[0.16, 0.14, 560, alfa(mixHex(pal.fundo2, pal.texto, 0.45), 0.8)], [0.88, 0.22, 500, alfa(CIANO, 0.55)],
+      [0.72, 0.9, 560, alfa(ACIDO, 0.34)], [0.1, 0.94, 500, alfa(mixHex(pal.fundo2, ACIDO, 0.4), 0.48)]]
+    : [[0.16, 0.14, 560, 'rgba(124,92,255,.8)'], [0.88, 0.22, 500, 'rgba(63,224,255,.55)'],
+      [0.72, 0.9, 560, 'rgba(200,255,46,.34)'], [0.1, 0.94, 500, 'rgba(255,106,61,.48)']];
+  // A aurora gira um pouco a cada slide: o fundo respira sem virar outro estilo
+  for (const [fx, fy, raio, cor] of focos) {
+    const cx = (fx + (i % 3 - 1) * 0.04) * W, cy = fy * H;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, raio);
+    g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  topoMono(ctx, info, TINTA, 'rgba(255,255,255,.3)');
+  const larg = W - 2 * M, gap = 28;
+  const rotuloTile = (txt, x, y, cor = SUAVE) => {
+    const L = caber(ctx, maiusc(txt), 500, mono, 25, larg - 120, 34, 1.1);
+    espacar(ctx, 4); escrever(ctx, L, x, y, cor, 500, mono); espacar(ctx, 0);
+    return L.alt;
+  };
+  let y = 196;
+  const kick = caber(ctx, maiusc(s.tipo === 'miolo' ? `${String(i).padStart(2, '0')} · ${r.formato || ''}` : (r.formato || info.marca)), 500, mono, 28, larg, 38, 1.1);
+  espacar(ctx, 5); escrever(ctx, kick, M, y, CIANO, 500, mono); espacar(ctx, 0);
+  y += kick.alt + 20;
+  const tit = caber(ctx, maiusc(s.titulo), 900, disp, 96, larg, 290, 0.96);
+  escreverRico(ctx, tit, M, y, TINTA, ACIDO, maiusc(s.destaque), 900, disp);
+  y += tit.alt + 38;
+  const fimTiles = H - 176;
+  if (s.tipo === 'capa') {
+    const heroH = Math.max(300, fimTiles - y - 238 - gap);
+    await fotoOuGrafico(ctx, foto, M, y, larg, heroH, 34, s.icone, GRAFICO_A, GRAFICO_B, ACIDO);
+    // Legenda em pílula de vidro sobre a foto: a marca, sem texto inventado
+    ctx.font = `500 26px ${mono}`;
+    const capW = Math.min(larg - 56, ctx.measureText(maiusc(info.marca)).width + 56);
+    vidro(ctx, M + 28, y + heroH - 92, capW, 64, 32);
+    ctx.fillStyle = TINTA; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; espacar(ctx, 3);
+    ctx.fillText(maiusc(info.marca), M + 28 + capW / 2, y + heroH - 59, capW - 40); espacar(ctx, 0);
+    y += heroH + gap;
+    const wSub = Math.round(larg * 0.62);
+    vidro(ctx, M, y, wSub, 238);
+    rotuloTile(r.formato || info.marca, M + 38, y + 34);
+    const sub = caber(ctx, s.subtitulo, 500, corpo, 38, wSub - 76, 140, 1.3);
+    escrever(ctx, sub, M + 38, y + 86, TINTA, 500, corpo);
+    vidro(ctx, M + wSub + gap, y, larg - wSub - gap, 238);
+    await selo(ctx, s.icone || 'sparkles', M + wSub + gap + 36, y + 36, 84, ACIDO, SOBRE_ACIDO);
+    ctx.font = `900 84px ${disp}`; ctx.fillStyle = TINTA; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(String(total), M + wSub + gap + 36, y + 132);
+    rotuloTile('slides', M + wSub + gap + 140, y + 172);
+  } else if (s.tipo === 'miolo' && s.antes) {
+    const [rotA, rotB] = rotulosAntes(r);
+    const fotoH = foto ? 262 : 0;
+    if (foto) { await fotoOuGrafico(ctx, foto, M, y, larg, fotoH, 34, s.icone, GRAFICO_A, GRAFICO_B, ACIDO); y += fotoH + gap; }
+    const wTile = (larg - gap) / 2, hTile = Math.max(280, fimTiles - y);
+    vidro(ctx, M, y, wTile, hTile);
+    await selo(ctx, 'x', M + 36, y + 36, 76, 'rgba(255,255,255,.16)', SUAVE);
+    rotuloTile(rotA, M + 36, y + 138);
+    const a = caber(ctx, s.antes, 500, corpo, 40, wTile - 72, hTile - 220, 1.3);
+    escrever(ctx, a, M + 36, y + 190, SUAVE, 500, corpo);
+    vidro(ctx, M + wTile + gap, y, wTile, hTile);
+    await selo(ctx, 'check', M + wTile + gap + 36, y + 36, 76, ACIDO, SOBRE_ACIDO);
+    rotuloTile(rotB, M + wTile + gap + 36, y + 138, ACIDO);
+    const b = caber(ctx, s.texto, 600, corpo, 42, wTile - 72, hTile - 220, 1.3);
+    escrever(ctx, b, M + wTile + gap + 36, y + 190, TINTA, 600, corpo);
+  } else if (s.tipo === 'miolo') {
+    const hTexto = Math.max(270, (fimTiles - y - gap) * 0.52);
+    vidro(ctx, M, y, larg, hTexto);
+    await selo(ctx, s.icone || 'sparkles', M + 38, y + 36, 88, ACIDO, SOBRE_ACIDO);
+    rotuloTile(r.formato || info.marca, M + 156, y + 62);
+    const txt = caber(ctx, s.texto, 500, corpo, 46, larg - 84, hTexto - 190, 1.32);
+    escrever(ctx, txt, M + 42, y + 156, TINTA, 500, corpo);
+    y += hTexto + gap;
+    const hBaixo = Math.max(220, fimTiles - y), wFoto = Math.round(larg * 0.54);
+    await fotoOuGrafico(ctx, foto, M, y, wFoto, hBaixo, 34, s.icone, GRAFICO_A, GRAFICO_B, ACIDO);
+    vidro(ctx, M + wFoto + gap, y, larg - wFoto - gap, hBaixo);
+    if (s.destaque) {
+      rotuloTile('destaque', M + wFoto + gap + 36, y + 34, CIANO);
+      const dest = caber(ctx, maiusc(s.destaque), 900, disp, 66, larg - wFoto - gap - 72, hBaixo - 130, 1.0);
+      escrever(ctx, dest, M + wFoto + gap + 36, y + 92, ACIDO, 900, disp);
+    } else {
+      ctx.font = `900 150px ${disp}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.strokeStyle = CIANO; ctx.lineWidth = 2.5;
+      ctx.strokeText(String(i).padStart(2, '0'), M + wFoto + gap + 34, y + 40);
+      rotuloTile(r.formato || info.marca, M + wFoto + gap + 38, y + hBaixo - 66);
+    }
+  } else {
+    // Final: tile de CTA ácido com a chamada real + texto + ticker da marca
+    const hCta = Math.max(320, (fimTiles - y - gap * 2) * 0.52);
+    const g = ctx.createLinearGradient(M, y, M + larg, y + hCta);
+    g.addColorStop(0, ACIDO); g.addColorStop(1, usaPaleta ? mixHex(ACIDO, pal.fundo, 0.25) : '#8fe000');
+    ctx.beginPath(); ctx.roundRect(M, y, larg, hCta, 34); ctx.fillStyle = g; ctx.fill();
+    rotuloTile(info.marca, M + 42, y + 40, 'rgba(11,15,2,.62)');
+    const cta = caber(ctx, maiusc(s.cta || s.titulo), 900, disp, 92, larg - 220, hCta - 170, 0.98);
+    escrever(ctx, cta, M + 42, y + 104, SOBRE_ACIDO, 900, disp);
+    ctx.beginPath(); ctx.arc(M + larg - 96, y + hCta - 96, 62, 0, Math.PI * 2);
+    ctx.fillStyle = SOBRE_ACIDO; ctx.fill();
+    ctx.font = `900 58px ${disp}`; ctx.fillStyle = ACIDO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('→', M + larg - 96, y + hCta - 92);
+    y += hCta + gap;
+    const hTxt = Math.max(190, fimTiles - y - 92 - gap);
+    vidro(ctx, M, y, larg, hTxt);
+    if (foto) {
+      ctx.save(); ctx.beginPath(); ctx.arc(M + 92, y + hTxt / 2, 58, 0, Math.PI * 2); ctx.clip();
+      cobrirImg(ctx, foto, M + 34, y + hTxt / 2 - 58, 116, 116); ctx.restore();
+      ctx.beginPath(); ctx.arc(M + 92, y + hTxt / 2, 60, 0, Math.PI * 2);
+      ctx.strokeStyle = ACIDO; ctx.lineWidth = 4; ctx.stroke();
+    }
+    const txt = caber(ctx, s.texto, 500, corpo, 43, larg - (foto ? 250 : 84), hTxt - 80, 1.32);
+    escrever(ctx, txt, M + (foto ? 196 : 42), y + (hTxt - txt.alt) / 2, TINTA, 500, corpo);
+    y += hTxt + gap;
+    vidro(ctx, M, y, larg, 92, 24);
+    ctx.font = `500 29px ${mono}`; ctx.fillStyle = SUAVE; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; espacar(ctx, 3);
+    const trecho = `${maiusc(info.handle)} · ${maiusc(info.marca)} · `;
+    const tw = Math.max(ctx.measureText(trecho).width, 1);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(M, y, larg, 92, 24); ctx.clip();
+    for (let x = M + 36 - ((i * 70) % tw); x < M + larg; x += tw) ctx.fillText(trecho, x, y + 48);
+    ctx.restore(); espacar(ctx, 0);
+  }
+  // Rodapé com pontos de progresso, como na prévia
+  ctx.font = `500 29px ${mono}`; ctx.fillStyle = SUAVE; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; espacar(ctx, 2);
+  ctx.fillText(info.handle, M, H - 84);
+  ctx.fillStyle = ACIDO; ctx.textAlign = 'right';
+  ctx.fillText(i === total - 1 ? 'SALVA ↗' : 'ARRASTA →', W - M, H - 84);
+  espacar(ctx, 0);
+  const largPontos = total * 18 + (total - 1) * 14 + 34;
+  let px = W / 2 - largPontos / 2;
+  for (let k = 0; k < total; k++) {
+    const w = k === i ? 52 : 18;
+    ctx.beginPath(); ctx.roundRect(px, H - 102, w, 12, 6);
+    ctx.fillStyle = k === i ? ACIDO : 'rgba(255,255,255,.3)'; ctx.fill();
+    px += w + 14;
+  }
+}
+// Educacional (template aprovado pelo Pedro em 2026-12-17): fundo claro
+// pontilhado, estrela, personagens recortados em PNG transparente
+// encaixando pela silhueta, balão de pedido e painel de exemplo
+// (barras/roteiro/cards/matriz). A foto do banco ou da pessoa passa
+// pelo recorte aqui no navegador: flood-fill a partir das bordas sobre
+// o fundo claro/sólido, preservando partes claras internas. Se o
+// recorte não for confiável, a foto entra como cartão arredondado.
+const EDU = { fundo: '#f3f5fa', tinta: '#16213e', azul: '#2f6fe4', suave: '#e8effc', borda: '#d9e3f4', cinza: '#5b6b8c', estrela: '#df7a4b' };
+const recortesEdu = new WeakMap();
+function recortarFotoEdu(img) {
+  if (!img) return Promise.resolve(null);
+  if (!recortesEdu.has(img)) recortesEdu.set(img, (async () => {
+    try {
+      const k = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(2, Math.round(img.naturalWidth * k)), h = Math.max(2, Math.round(img.naturalHeight * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const c = cv.getContext('2d', { willReadFrequently: true });
+      c.drawImage(img, 0, 0, w, h);
+      const dados = c.getImageData(0, 0, w, h), px = dados.data;
+      // Já transparente (PNG recortado da pessoa): usa como está.
+      if (px[3] < 250 || px[(w - 1) * 4 + 3] < 250) return { img, recortou: true };
+      const cantos = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4];
+      const fundo = [0, 1, 2].map((ch) => cantos.reduce((t, o) => t + px[o + ch], 0) / 4);
+      const parecido = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) {
+        const o = i * 4;
+        parecido[i] = Math.max(Math.abs(px[o] - fundo[0]), Math.abs(px[o + 1] - fundo[1]), Math.abs(px[o + 2] - fundo[2])) <= 34 ? 1 : 0;
+      }
+      const fora = new Uint8Array(w * h), pilha = [];
+      const empurrar = (x, y) => { const i = y * w + x; if (parecido[i] && !fora[i]) { fora[i] = 1; pilha.push(i); } };
+      for (let x = 0; x < w; x++) { empurrar(x, 0); empurrar(x, h - 1); }
+      for (let y = 0; y < h; y++) { empurrar(0, y); empurrar(w - 1, y); }
+      while (pilha.length) {
+        const i = pilha.pop(), x = i % w, y = (i / w) | 0;
+        if (x > 0) empurrar(x - 1, y);
+        if (x < w - 1) empurrar(x + 1, y);
+        if (y > 0) empurrar(x, y - 1);
+        if (y < h - 1) empurrar(x, y + 1);
+      }
+      let transparentes = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+      const mascara = c.createImageData(w, h);
+      for (let i = 0; i < w * h; i++) {
+        if (fora[i]) { transparentes++; continue; }
+        mascara.data[i * 4 + 3] = 255;
+        const x = i % w, y = (i / w) | 0;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      const razao = transparentes / (w * h);
+      if (razao < 0.06 || razao > 0.94 || x1 <= x0 || y1 <= y0) return { img, recortou: false };
+      const mcv = document.createElement('canvas'); mcv.width = w; mcv.height = h;
+      const mc = mcv.getContext('2d'); mc.putImageData(mascara, 0, 0);
+      const suave = document.createElement('canvas'); suave.width = w; suave.height = h;
+      const sc = suave.getContext('2d');
+      try { sc.filter = 'blur(2px)'; } catch { /* sem blur: borda seca */ }
+      sc.drawImage(mcv, 0, 0);
+      c.globalCompositeOperation = 'destination-in';
+      c.drawImage(suave, 0, 0);
+      const pad = 12, cx0 = Math.max(0, x0 - pad), cy0 = Math.max(0, y0 - pad);
+      const corte = document.createElement('canvas');
+      corte.width = Math.min(w, x1 + pad + 1) - cx0; corte.height = Math.min(h, y1 + pad + 1) - cy0;
+      corte.getContext('2d').drawImage(cv, cx0, cy0, corte.width, corte.height, 0, 0, corte.width, corte.height);
+      return { img: corte, recortou: true };
+    } catch { return { img, recortou: false }; }
+  })());
+  return recortesEdu.get(img);
+}
+function estrelaEdu(ctx, cx, cy, r, cor) {
+  ctx.save(); ctx.strokeStyle = cor; ctx.lineWidth = r * 0.15; ctx.lineCap = 'round';
+  for (let i = 0; i < 12; i++) {
+    const ang = (i / 12) * Math.PI * 2, r2 = i % 2 ? r * 0.82 : r;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang) * r * 0.3, cy + Math.sin(ang) * r * 0.3);
+    ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+async function slotEdu(ctx, foto, x, y, w, h, icone, azul) {
+  const rec = foto ? await recortarFotoEdu(foto) : null;
+  if (rec?.recortou) {
+    const im = rec.img, kw = im.naturalWidth || im.width, kh = im.naturalHeight || im.height;
+    const k = Math.min(w / kw, h / kh), dw = kw * k, dh = kh * k;
+    ctx.save(); ctx.shadowColor = 'rgba(22,33,62,.22)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 16;
+    ctx.drawImage(im, x + (w - dw) / 2, y + h - dh, dw, dh); ctx.restore();
+  } else if (foto) {
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 32); ctx.clip();
+    cobrirImg(ctx, foto, x, y, w, h); ctx.restore();
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 32); ctx.strokeStyle = EDU.borda; ctx.lineWidth = 2; ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2);
+    ctx.fillStyle = EDU.suave; ctx.fill();
+    const im = await iconeImg(icone || 'sparkles', azul, 1.4);
+    const tam = Math.min(w, h) * 0.46;
+    if (im) ctx.drawImage(im, x + (w - tam) / 2, y + (h - tam) / 2, tam, tam);
+  }
+}
+function pilulaEdu(ctx, txt, destaque, cx, y, corpo, azul) {
+  ctx.font = `700 31px ${corpo}`;
+  const wTxt = ctx.measureText(txt).width, wDest = destaque ? ctx.measureText(` ${destaque}`).width : 0;
+  const w = wTxt + wDest + 64, h = 62, x = cx - w / 2;
+  ctx.save(); ctx.shadowColor = 'rgba(22,33,62,.10)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.strokeStyle = EDU.borda; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = EDU.tinta; ctx.fillText(txt, x + 32, y + h / 2 + 2);
+  if (destaque) { ctx.fillStyle = azul; ctx.fillText(` ${destaque}`, x + 32 + wTxt, y + h / 2 + 2); }
+  return h;
+}
+function rotuloEdu(ctx, txt, x, y, cor, mono, alinhar = 'left') {
+  ctx.font = `600 25px ${mono}`; ctx.fillStyle = cor; ctx.textAlign = alinhar; ctx.textBaseline = 'top';
+  espacar(ctx, 5); ctx.fillText(maiusc(txt), x, y); espacar(ctx, 0);
+}
+function painelEdu(ctx, p, x, y, w, info, azul) {
+  const { corpo, mono } = info;
+  const ix = x + 44, iw = w - 88;
+  let alt = 36 + (p.rotulo ? 52 : 0);
+  const medidas = {};
+  if (p.variante === 'barras') alt += p.linhas.length * 62;
+  else if (p.variante === 'roteiro') {
+    medidas.linhas = p.linhas.map((l) => caber(ctx, l.texto, 600, corpo, 32, iw - 210, 120, 1.3));
+    alt += medidas.linhas.reduce((t, L) => t + Math.max(52, L.alt) + 24, -24);
+  } else if (p.variante === 'cards') {
+    medidas.cards = p.cards.map((c) => ({ tit: caber(ctx, c.titulo, 800, corpo, 35, iw / 2 - 76, 92, 1.15), txt: caber(ctx, c.texto, 600, corpo, 31, iw / 2 - 76, 120, 1.28) }));
+    alt += Math.max(...medidas.cards.map((c) => c.tit.alt + c.txt.alt)) + 68;
+  } else if (p.variante === 'matriz') {
+    medidas.intro = p.intro ? caber(ctx, p.intro, 600, corpo, 34, iw, 96, 1.3) : null;
+    alt += (medidas.intro ? medidas.intro.alt + 26 : 0) + p.linhas.length * 92 - 18;
+  }
+  medidas.conclusao = p.conclusao ? caber(ctx, p.conclusao, 600, corpo, 32, iw - 60, 110, 1.3) : null;
+  if (medidas.conclusao) alt += medidas.conclusao.alt + 70;
+  alt += 36;
+  // Painel alto demais encolhe inteiro para nunca invadir o rodapé.
+  const encolhe = y + alt > 1190 ? (1190 - y) / alt : 1;
+  if (encolhe < 1) { ctx.save(); ctx.translate(x + w / 2, y); ctx.scale(encolhe, encolhe); ctx.translate(-(x + w / 2), -y); }
+  ctx.save(); ctx.shadowColor = 'rgba(22,33,62,.10)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
+  ctx.beginPath(); ctx.roundRect(x, y, w, alt, 40); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.roundRect(x, y, w, alt, 40); ctx.strokeStyle = EDU.borda; ctx.lineWidth = 2; ctx.stroke();
+  let cy = y + 36;
+  if (p.rotulo) { rotuloEdu(ctx, p.rotulo, ix, cy, azul, mono); cy += 52; }
+  if (p.variante === 'barras') {
+    const max = Math.max(...p.linhas.map((l) => l.valor), 1);
+    for (const l of p.linhas) {
+      const nome = caber(ctx, l.nome, 700, corpo, 32, 280, 44, 1.15);
+      escrever(ctx, nome, ix, cy + 2, EDU.tinta, 700, corpo);
+      const tx = ix + 306, tw = iw - 306 - 84;
+      ctx.beginPath(); ctx.roundRect(tx, cy + 4, tw, 34, 17); ctx.fillStyle = EDU.suave; ctx.fill();
+      ctx.beginPath(); ctx.roundRect(tx, cy + 4, Math.max(34, tw * l.valor / max), 34, 17); ctx.fillStyle = azul; ctx.fill();
+      ctx.font = `800 36px ${corpo}`; ctx.fillStyle = azul; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText(String(l.valor), ix + iw, cy);
+      cy += 62;
+    }
+  } else if (p.variante === 'roteiro') {
+    p.linhas.forEach((l, k) => {
+      ctx.font = `700 27px ${mono}`;
+      const tw = ctx.measureText(l.tempo).width + 40;
+      ctx.beginPath(); ctx.roundRect(ix, cy, tw, 50, 14); ctx.fillStyle = EDU.suave; ctx.fill();
+      ctx.fillStyle = azul; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(l.tempo, ix + tw / 2, cy + 27);
+      escrever(ctx, medidas.linhas[k], ix + 210, cy + 4, EDU.tinta, 600, corpo);
+      cy += Math.max(52, medidas.linhas[k].alt) + 24;
+    });
+  } else if (p.variante === 'cards') {
+    const cw = (iw - 24) / 2, ch = alt - (cy - y) - 36 - (medidas.conclusao ? medidas.conclusao.alt + 70 : 0);
+    p.cards.forEach((c, k) => {
+      const cx = ix + k * (cw + 24);
+      ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 26);
+      ctx.fillStyle = c.destaque ? EDU.suave : '#f1f4fa'; ctx.fill();
+      escrever(ctx, medidas.cards[k].tit, cx + cw / 2, cy + 28, c.destaque ? azul : EDU.tinta, 800, corpo, 'center');
+      escrever(ctx, medidas.cards[k].txt, cx + cw / 2, cy + 28 + medidas.cards[k].tit.alt + 12, '#2a3757', 600, corpo, 'center');
+    });
+    cy += ch;
+  } else if (p.variante === 'matriz') {
+    if (medidas.intro) { escrever(ctx, medidas.intro, ix, cy, EDU.tinta, 600, corpo); cy += medidas.intro.alt + 26; }
+    for (const l of p.linhas) {
+      const nome = caber(ctx, l.nome, 800, corpo, 34, 168, 46, 1.15);
+      escrever(ctx, nome, ix, cy + 16, EDU.tinta, 800, corpo);
+      const cw = (iw - 178 - 20) / 2;
+      l.celulas.forEach((cel, k) => {
+        const cx = ix + 178 + k * (cw + 20), dest = k === l.celulas.length - 1;
+        ctx.beginPath(); ctx.roundRect(cx, cy, cw, 74, 18);
+        ctx.fillStyle = dest ? EDU.suave : '#f1f4fa'; ctx.fill();
+        const t = caber(ctx, cel, dest ? 700 : 600, corpo, 30, cw - 32, 42, 1.15);
+        escrever(ctx, t, cx + cw / 2, cy + (74 - t.alt) / 2, dest ? azul : EDU.tinta, dest ? 700 : 600, corpo, 'center');
+      });
+      cy += 92;
+    }
+  }
+  if (medidas.conclusao) {
+    cy += 26;
+    ctx.beginPath(); ctx.roundRect(ix, cy, iw, medidas.conclusao.alt + 44, 22);
+    ctx.fillStyle = EDU.suave; ctx.fill();
+    escrever(ctx, medidas.conclusao, ix + 30, cy + 22, EDU.tinta, 600, corpo);
+  }
+  if (encolhe < 1) ctx.restore();
+  return alt * encolhe;
+}
+function rodapeEdu(ctx, info, azul) {
+  const { W, H, i, total, handle, logo, corpo } = info, M = 64, y = H - 46 - 72;
+  ctx.save(); ctx.beginPath(); ctx.arc(M + 29, y + 36, 29, 0, Math.PI * 2); ctx.clip();
+  if (logo) cobrirImg(ctx, logo, M, y + 7, 58, 58);
+  else { ctx.fillStyle = EDU.suave; ctx.fillRect(M, y + 7, 58, 58); }
+  ctx.restore();
+  if (!logo) {
+    ctx.font = `800 28px ${corpo}`; ctx.fillStyle = azul; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText((handle || '?').replace('@', '').charAt(0).toUpperCase(), M + 29, y + 38);
+  }
+  ctx.font = `700 31px ${corpo}`; ctx.fillStyle = EDU.tinta; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  let handleTxt = handle;
+  if (ctx.measureText(handleTxt).width > 330) ctx.font = `700 25px ${corpo}`;
+  while (handleTxt.length > 4 && ctx.measureText(handleTxt).width > 330) handleTxt = handleTxt.slice(0, -2).trimEnd() + '…';
+  ctx.fillText(handleTxt, M + 78, y + 38);
+  const fimHandle = M + 78 + ctx.measureText(handleTxt).width;
+  let px = Math.max(W / 2 - (total * 15 + (total - 1) * 12 + 43) / 2, fimHandle + 34);
+  for (let k = 0; k < total; k++) {
+    const w = k === i ? 58 : 15;
+    ctx.beginPath(); ctx.roundRect(px, y + 30, w, 13, 7);
+    ctx.fillStyle = k === i ? azul : '#c3d2ec'; ctx.fill();
+    px += w + 12;
+  }
+  if (i < total - 1) {
+    ctx.beginPath(); ctx.arc(W - M - 36, y + 36, 36, 0, Math.PI * 2); ctx.fillStyle = EDU.tinta; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(W - M - 50, y + 36); ctx.lineTo(W - M - 24, y + 36);
+    ctx.moveTo(W - M - 36, y + 24); ctx.lineTo(W - M - 23, y + 36); ctx.lineTo(W - M - 36, y + 48); ctx.stroke();
+  }
+}
+async function desenharEducacional(ctx, info) {
+  const { r, s, i, total, W, H, corpo, disp, mono, foto } = info;
+  // Identidade aprovada do template fica fixa, como Editorial e
+  // Panorâmico: a paleta do formulário não repinta o educacional.
+  const azul = EDU.azul;
+  const M = 64, larg = W - 2 * M;
+  ctx.fillStyle = EDU.fundo; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#d5ddef';
+  for (let y = 13; y < H; y += 26) for (let x = 13; x < W; x += 26) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
+  if (s.tipo === 'capa') {
+    estrelaEdu(ctx, W / 2, 96, 48, EDU.estrela);
+    const tit = caber(ctx, s.titulo, 800, disp, 92, 940, 220, 1.05);
+    escrever(ctx, tit, W / 2, 168, EDU.tinta, 800, disp, 'center');
+    const sub = caber(ctx, s.subtitulo, 700, corpo, 52, 900, 130, 1.2);
+    escreverRico(ctx, sub, W / 2 - 450, 168 + tit.alt + 32, EDU.tinta, azul, s.destaque || '', 700, corpo, 'center');
+    const itens = r.slides || [], cols = itens.length <= 3 ? Math.max(1, itens.length) : 3;
+    const linhasGrade = Math.ceil(itens.length / cols);
+    const fotoH = linhasGrade > 2 ? 168 : 238, itemW = 296;
+    let gy = 168 + tit.alt + 32 + sub.alt + 56;
+    for (let k = 0; k < itens.length; k++) {
+      const linha = Math.floor(k / cols), naLinha = Math.min(cols, itens.length - linha * cols);
+      const x0 = W / 2 - (naLinha * itemW + (naLinha - 1) * 26) / 2;
+      const x = x0 + (k % cols) * (itemW + 26), y = gy + linha * (fotoH + 102);
+      const fotoItem = await fotoDoSlide(r, { tipo: 'miolo', ...itens[k] }, k + 1, info.m, null);
+      await slotEdu(ctx, fotoItem, x, y, itemW, fotoH, itens[k].icone, azul);
+      const nome = caber(ctx, itens[k].titulo, 700, corpo, 31, 230, 40, 1.1).linhas[0];
+      ctx.font = `700 31px ${corpo}`;
+      const destPill = itens[k].destaque && ctx.measureText(`${nome} ${itens[k].destaque}`).width <= 262 ? itens[k].destaque : '';
+      pilulaEdu(ctx, nome, destPill, x + itemW / 2, y + fotoH + 18, corpo, azul);
+    }
+  } else if (s.tipo === 'miolo') {
+    const nome = s.destaque && s.titulo.toLowerCase().endsWith(s.destaque.toLowerCase()) ? s.titulo.slice(0, s.titulo.length - s.destaque.length).trim() : s.titulo;
+    ctx.font = `800 90px ${disp}`;
+    const wNome = ctx.measureText(nome).width, wDest = s.destaque ? ctx.measureText(` ${s.destaque}`).width : 0;
+    const escala = Math.min(1, 740 / Math.max(1, wNome + wDest));
+    const tamTit = Math.round(90 * escala);
+    estrelaEdu(ctx, W / 2 - (wNome + wDest) * escala / 2 - 72, 92, 44, EDU.estrela);
+    ctx.font = `800 ${tamTit}px ${disp}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const xTit = W / 2 - (wNome + wDest) * escala / 2;
+    ctx.fillStyle = EDU.tinta; ctx.fillText(nome, xTit, 48);
+    if (s.destaque) { ctx.fillStyle = azul; ctx.fillText(` ${s.destaque}`, xTit + wNome * escala, 48); }
+    let y = 48 + tamTit + 26;
+    y += pilulaEdu(ctx, s.tag || r.formato || 'Exemplo', '', W / 2, y, corpo, azul) + 30;
+    const desc = caber(ctx, s.texto, 600, corpo, 38, 920, 120, 1.3);
+    escreverRico(ctx, desc, W / 2 - 460, y, '#2a3757', azul, s.destaque, 600, corpo, 'center');
+    y += desc.alt + 32;
+    const pedidoTxt = s.pedido || s.antes || s.texto;
+    const pedido = caber(ctx, pedidoTxt, 600, corpo, 35, larg - 398 - 18 - 80, 260, 1.32);
+    const balaoH = pedido.alt + 108, fotoH = Math.max(300, balaoH);
+    await slotEdu(ctx, foto, M, y, 398, fotoH, s.icone, azul);
+    const bx = M + 398 + 18, bw = larg - 398 - 18;
+    ctx.save(); ctx.shadowColor = 'rgba(22,33,62,.10)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
+    ctx.beginPath(); ctx.roundRect(bx, y + (fotoH - balaoH) / 2, bw, balaoH, 38); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.roundRect(bx, y + (fotoH - balaoH) / 2, bw, balaoH, 38); ctx.strokeStyle = EDU.borda; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.translate(bx - 2, y + fotoH / 2); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-16, -16, 32, 32); ctx.restore();
+    rotuloEdu(ctx, s.pedido_rotulo || 'Teu pedido', bx + 40, y + (fotoH - balaoH) / 2 + 34, EDU.cinza, mono);
+    escrever(ctx, pedido, bx + 40, y + (fotoH - balaoH) / 2 + 78, EDU.tinta, 600, corpo);
+    y += fotoH + 30;
+    const painel = s.painel || (s.antes
+      ? { variante: 'cards', rotulo: 'Na prática', cards: [{ titulo: 'Antes', texto: s.antes }, { titulo: 'Agora', texto: s.texto, destaque: true }] }
+      : { variante: 'cards', rotulo: 'Na prática', cards: [{ titulo: s.titulo, texto: s.texto, destaque: true }, { titulo: 'Próximo passo', texto: r.final?.cta || 'Salva esse post' }] });
+    painelEdu(ctx, painel, M, y, larg, info, azul);
+  } else {
+    estrelaEdu(ctx, W / 2, 86, 40, EDU.estrela);
+    const tit = caber(ctx, s.titulo, 800, disp, 82, 940, 180, 1.05);
+    escrever(ctx, tit, W / 2, 142, EDU.tinta, 800, disp, 'center');
+    const linhas = r.slides || [];
+    const listaY = 142 + tit.alt + 34, linhaH = Math.min(124, Math.max(92, 620 / Math.max(1, linhas.length)));
+    ctx.save(); ctx.shadowColor = 'rgba(22,33,62,.10)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
+    ctx.beginPath(); ctx.roundRect(M, listaY, larg, linhas.length * linhaH + 36, 40); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.roundRect(M, listaY, larg, linhas.length * linhaH + 36, 40); ctx.strokeStyle = EDU.borda; ctx.lineWidth = 2; ctx.stroke();
+    for (let k = 0; k < linhas.length; k++) {
+      const ly = listaY + 18 + k * linhaH;
+      if (k) { ctx.beginPath(); ctx.moveTo(M + 44, ly); ctx.lineTo(W - M - 44, ly); ctx.strokeStyle = '#e6ecf7'; ctx.lineWidth = 2; ctx.stroke(); }
+      const fotoItem = await fotoDoSlide(r, { tipo: 'miolo', ...linhas[k] }, k + 1, info.m, null);
+      await slotEdu(ctx, fotoItem, M + 36, ly + 8, 128, linhaH - 16, linhas[k].icone, azul);
+      const nome = caber(ctx, linhas[k].titulo, 800, corpo, 36, 196, 88, 1.15);
+      escrever(ctx, nome, M + 192, ly + (linhaH - nome.alt) / 2, EDU.tinta, 800, corpo);
+      const desc = caber(ctx, linhas[k].tag || linhas[k].texto, 600, corpo, 33, larg - 192 - 196 - 72, linhaH - 24, 1.28);
+      escrever(ctx, desc, M + 416, ly + (linhaH - desc.alt) / 2, '#2a3757', 600, corpo);
+    }
+    const ctaY = listaY + linhas.length * linhaH + 36 + 34;
+    await slotEdu(ctx, foto, M, ctaY, 280, 250, s.icone || 'bookmark', azul);
+    ctx.font = `800 47px ${corpo}`;
+    const ctaTxt = s.cta || 'Salva esse post', bw = ctx.measureText(ctaTxt).width + 88;
+    ctx.save(); ctx.shadowColor = 'rgba(47,111,228,.36)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 16;
+    ctx.beginPath(); ctx.roundRect(M + 316, ctaY + 6, bw, 104, 30); ctx.fillStyle = azul; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.roundRect(M + 316, ctaY + 6, bw, 104, 30); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ctaTxt, M + 316 + bw / 2, ctaY + 60);
+    const txt = caber(ctx, s.texto, 600, corpo, 34, larg - 316 - 20, 130, 1.32);
+    escrever(ctx, txt, M + 316, ctaY + 140, '#2a3757', 600, corpo);
+  }
+  rodapeEdu(ctx, info, azul);
+}
+
+async function desenharSlide2027(cv, r, i, m, fotoEscolhida, estilo) {
+  const W = 1080, H = 1350, M = 88; cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const lista = slidesDe(r), s = lista[i];
+  const info = {
+    r, s, i, total: lista.length, W, H, M,
+    disp: fonteDe('--drive-font-display'), corpo: fonteDe('--drive-font-body'),
+    mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
+    serif: "Georgia, 'Times New Roman', serif",
+    marca: marcaDe(r), handle: handleDe(r),
+    logo: await carregarImg(m.logo),
+    foto: await fotoDoSlide(r, s, i, m, fotoEscolhida), m,
+  };
+  if (estilo === 'panoramico') await desenharPanoramico(ctx, info);
+  else if (estilo === 'editorial') await desenharEditorial(ctx, info);
+  else if (estilo === 'educacional') await desenharEducacional(ctx, info);
+  else await desenharBento(ctx, info);
+  return cv;
+}
+
+async function desenharSlide(cv, r, i, S, m, fotoEscolhida, estilo = 'versao-boa') {
+  if (estilo !== 'versao-boa') return desenharSlide2027(cv, r, i, m, fotoEscolhida, estilo);
   const W = 1080, H = 1350, M = 88; cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), disp = fonteDe('--drive-font-display'), corpo = fonteDe('--drive-font-body');
   const lista = slidesDe(r), s = lista[i], total = lista.length;
@@ -1339,13 +2358,19 @@ async function desenharSlide(cv, r, i, S, m, fotoEscolhida) {
     } else {
       const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, S.fundo); g.addColorStop(1, S.fundo2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       if (svg) ctx.drawImage(svg, 0, 0, W, H); else decorar(ctx, S, i, W, H);
+      // Mesmo fundo atrás do bloco de título que a capa com foto tem: sem
+      // ele, forma clara do SVG (lavanda) engole o subtítulo suave.
+      const g2 = ctx.createLinearGradient(0, Math.max(0, yTit - 280), 0, yTit + 30);
+      g2.addColorStop(0, S.fundo + '00'); g2.addColorStop(1, S.fundo);
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, yTit + 30);
+      ctx.fillStyle = S.fundo; ctx.fillRect(0, yTit + 30, W, H);
     }
     ctx.fillStyle = S.destaque; ctx.fillRect(M, yTit - 44, 120, 12);
     escrever(ctx, tit, M, yTit, S.texto, 800, disp);
     escrever(ctx, sub, M, base - sub.alt, S.suave, 500, corpo);
     pilula(ctx, 'Arraste  →', W - M - 260, H - M - 84, S, corpo);
   } else if (s.tipo === 'miolo') {
-    decorar(ctx, S, i, W, H);
+    decorar(ctx, S, i, W, H, s.elemento);
     // Foto do slide: a da pessoa (da 2ª em diante) ou a que a IA gerou para este slide
     const fotosDela = (m.imagens || []).slice(1);
     const comparar = !!s.antes;
@@ -1361,28 +2386,28 @@ async function desenharSlide(cv, r, i, S, m, fotoEscolhida) {
     // Mede tudo antes de desenhar: o bloco (foto, título e cards) fica no centro, sem metade vazia no slide
     const topo = M + 170, fim = H - M - 60, larg = W - 2 * M;
     const fh = foto ? (comparar ? 300 : 380) : 0;
-    const tit = caber(ctx, s.titulo, 800, disp, foto ? 72 : 96, larg, foto ? 180 : 300, 1.06);
+    const tit = caber(ctx, s.titulo, 800, disp, foto ? 62 : 78, larg, foto ? 165 : 255, 1.06);
     const livre = fim - topo - (foto ? fh + 44 : 0) - tit.alt - 40;
     let a, b, ha, hb, txt, corpoH;
     if (comparar) {
-      a = caber(ctx, s.antes, 500, corpo, foto ? 42 : 50, larg - 180, livre * 0.4 - 64, 1.28);
-      b = caber(ctx, s.texto, 600, corpo, foto ? 44 : 54, larg - 180, livre * 0.6 - 88, 1.3);
+      a = caber(ctx, s.antes, 500, corpo, foto ? 38 : 44, larg - 180, livre * 0.4 - 64, 1.28);
+      b = caber(ctx, s.texto, 600, corpo, foto ? 40 : 47, larg - 180, livre * 0.6 - 88, 1.3);
       ha = Math.max(132, a.alt + 64); hb = Math.max(132, b.alt + 64); corpoH = ha + 24 + hb;
     } else {
-      txt = caber(ctx, s.texto, 400, corpo, foto ? 46 : 56, larg - 96, livre - 96, 1.36); corpoH = txt.alt + 96;
+      txt = caber(ctx, s.texto, 400, corpo, foto ? 41 : 47, larg - 96, livre - 96, 1.36); corpoH = txt.alt + 96;
     }
     let y = topo + Math.max(0, (fim - topo - ((foto ? fh + 44 : 0) + tit.alt + 40 + corpoH)) / 2);
     if (foto) {
       ctx.save(); ctx.beginPath(); ctx.roundRect(M, y, larg, fh, 40); ctx.clip(); cobrirImg(ctx, foto, M, y, larg, fh); ctx.restore();
-      await selo(ctx, s.icone || 'sparkles', W - M - 140, y + fh - 140, 116, S.destaque, tinta(S.destaque));
+      await selo(ctx, s.icone || 'sparkles', s.selo?.posicao === 'esquerda' ? M + 24 : W - M - 140, y + fh - 140, 116, S.destaque, tinta(S.destaque), s.selo?.forma);
       y += fh + 44;
     } else {
       // Sem foto: o ícone do slide em grande, apagado no fundo, e o selo no topo
       const marca = await iconeImg(s.icone || 'sparkles', alfa(S.destaque, 0.1), 1.2);
       if (marca) ctx.drawImage(marca, i % 2 ? -60 : W - 520, H - 640, 580, 580);
-      await selo(ctx, s.icone || 'sparkles', W - M - 180, M - 10, 180, S.destaque, tinta(S.destaque));
+      await selo(ctx, s.icone || 'sparkles', s.selo?.posicao === 'esquerda' ? M + 190 : W - M - 180, s.selo?.posicao === 'esquerda' ? M + 108 : M - 10, s.selo?.posicao === 'esquerda' ? 124 : 180, S.destaque, tinta(S.destaque), s.selo?.forma);
     }
-    escreverRico(ctx, tit, M, y, S.texto, S.destaque, s.destaque, 800, disp);
+    escreverRico(ctx, tit, M, y, S.texto, S.destaque, s.destaque, 800, disp, s.layout === 'centrado' ? 'center' : s.layout === 'espelhado' ? 'right' : 'left');
     y += tit.alt + 40;
     if (comparar) {
       // Dois cards: o erro (ou o mito) riscado e o jeito certo (ou a verdade) com check
@@ -1397,8 +2422,8 @@ async function desenharSlide(cv, r, i, S, m, fotoEscolhida) {
       escrever(ctx, b, M + 150, y2 + (hb - b.alt) / 2, S.texto, 600, corpo);
     } else {
       cartao(ctx, M, y, larg, corpoH, S);
-      ctx.fillStyle = S.destaque; ctx.beginPath(); ctx.roundRect(M, y + 36, 10, corpoH - 72, 5); ctx.fill();
-      escrever(ctx, txt, M + 56, y + 48, S.texto, 400, corpo);
+      ctx.fillStyle = S.destaque; ctx.beginPath(); ctx.roundRect(s.layout === 'espelhado' ? W - M - 10 : M, y + 36, 10, corpoH - 72, 5); ctx.fill();
+      escrever(ctx, txt, s.layout === 'centrado' ? W / 2 : s.layout === 'espelhado' ? W - M - 56 : M + 56, y + 48, S.texto, 400, corpo, s.layout === 'centrado' ? 'center' : s.layout === 'espelhado' ? 'right' : 'left');
     }
     progresso(ctx, i, total, S, W, H, M);
   } else {
@@ -1411,7 +2436,7 @@ async function desenharSlide(cv, r, i, S, m, fotoEscolhida) {
     if (fotoFim) {
       ctx.save(); ctx.beginPath(); ctx.arc(W / 2, y0 + 100, 100, 0, Math.PI * 2); ctx.clip(); cobrirImg(ctx, fotoFim, W / 2 - 100, y0, 200, 200); ctx.restore();
       ctx.beginPath(); ctx.arc(W / 2, y0 + 100, 104, 0, Math.PI * 2); ctx.strokeStyle = S.destaque; ctx.lineWidth = 8; ctx.stroke();
-    } else await selo(ctx, /whats|chame|mensagem|contato/i.test(s.cta) ? 'message-circle' : /salv/i.test(s.cta) ? 'bookmark' : 'sparkles', W / 2 - 100, y0, 200, S.destaque, tinta(S.destaque));
+    } else await selo(ctx, s.icone || (/whats|chame|mensagem|contato/i.test(s.cta) ? 'message-circle' : /salv/i.test(s.cta) ? 'bookmark' : 'sparkles'), W / 2 - 100, y0, 200, S.destaque, tinta(S.destaque), 'circulo');
     cartao(ctx, M, y0 + 250 - 40, W - 2 * M, tit.alt + 40 + txt.alt + 80, S, alfa(S.fundo, 0.55));
     escrever(ctx, tit, W / 2, y0 + 250, S.texto, 800, disp, 'center');
     escrever(ctx, txt, W / 2, y0 + 250 + tit.alt + 40, S.suave, 400, corpo, 'center');
@@ -1428,19 +2453,25 @@ async function desenharSlide(cv, r, i, S, m, fotoEscolhida) {
 function resultadoCarrossel(r, rascunho) {
   const sets = setsDisponiveis(r), atual = C.lembrado('ia-carrossel-set');
   const set = sets[atual] ? atual : Object.keys(sets)[0];
+  const estilo = estiloCarrosselDe(r);
   const n = slidesDe(r).length;
   const preencha = JSON.stringify([r.capa, r.slides, r.final]).includes('[preencha');
   const capaFoto = Number(r.foto_usuario) >= 0;
   const fotosSlides = (r.slides || []).filter((s) => Number(s.foto_usuario) >= 0).length;
   return `<section class="card pad ia-car"${rascunho ? ` data-rascunho="${rascunho}"` : ''}>
       <div class="ia-lp-cab"><div><span class="rotulo">${rascunho ? 'Rascunho de hoje · espera a sua aprovação' : 'Carrossel pronto'}</span><h2>${esc(r.titulo)}</h2>
-        <p class="fraco">${n} slides · ${esc(r.formato || '')} · ${capaFoto ? 'capa com uma foto sua' : r.imagem?.fonte === 'ia' ? 'capa com arte de IA' : r.imagem?.fonte === 'banco' ? 'capa com foto de banco' : r.svg ? 'capa com ilustração da IA' : 'capa só com texto'}${fotosSlides ? ` · ${fotosSlides} ${fotosSlides === 1 ? 'foto sua em um slide' : 'fotos suas em slides'}` : ''}</p></div>
+        <p class="fraco">${n} slides · ${esc(r.formato || '')} · estilo ${esc(ESTILOS_CARROSSEL[estilo])} · ${capaFoto ? 'capa com uma foto sua' : r.imagem?.fonte === 'ia' ? 'capa com arte de IA' : r.imagem?.fonte === 'banco' ? 'capa com foto de banco' : r.svg ? 'capa com ilustração da IA' : 'capa só com texto'}${fotosSlides ? ` · ${fotosSlides} ${fotosSlides === 1 ? 'foto sua em um slide' : 'fotos suas em slides'}` : ''}</p></div>
         <div class="acoes">${rascunho ? `<button class="btn acao" data-aprovar>${ic('check')}Aprovar e baixar</button><button class="btn fantasma" data-descartar>Descartar</button>`
           : `<button class="btn acao" data-png>${ic('download')}Baixar PNGs</button>`}<button class="btn" data-legenda>${ic('copy')}Copiar legenda</button></div></div>
-      <div class="car-sets" role="group" aria-label="Visual dos slides">${Object.entries(sets).map(([k, v]) => `<button class="btn pequeno car-set" type="button" data-set="${k}" aria-pressed="${k === set}"><i style="background:${v.fundo};box-shadow:inset -10px 0 0 ${v.destaque}"></i>${esc(v.nome)}</button>`).join('')}</div>
+      <div class="car-sets car-estilos" role="group" aria-label="Estilo visual do carrossel">${Object.entries(ESTILOS_CARROSSEL).map(([k, v]) => `<button class="btn pequeno" type="button" data-estilo-visual="${k}" aria-pressed="${k === estilo}">${esc(v)}</button>`).join('')}</div>
+      <div class="car-sets" data-sets-row role="group" aria-label="Visual dos slides"${estilo === 'versao-boa' ? '' : ' hidden'}>${Object.entries(sets).map(([k, v]) => `<button class="btn pequeno car-set" type="button" data-set="${k}" aria-pressed="${k === set}"><i style="background:${v.fundo};box-shadow:inset -10px 0 0 ${v.destaque}"></i>${esc(v.nome)}</button>`).join('')}</div>
       <div class="car-slides" tabindex="0" aria-label="Slides do carrossel">${Array.from({ length: n }, (_, i) => `<canvas class="car-slide" width="1080" height="1350" aria-label="Slide ${i + 1} de ${n}"></canvas>`).join('')}</div>
+      ${r.avisoMidia ? `<p class="fraco">${esc(r.avisoMidia)}</p>` : ''}
       ${preencha ? '<p class="fraco">O que está marcado como <mark class="preencha">[preencha: …]</mark> você não contou nas respostas: troque em "Editar os textos" antes de postar.</p>' : ''}
       <details class="car-editar"><summary>${ic('square-pen')}Editar textos e imagens</summary>
+        <div class="campo"><label>Marca e @ nos slides</label>
+          <input type="text" data-marca value="${esc(marcaDe(r))}" placeholder="Nome da marca" aria-label="Nome da marca nos slides" maxlength="60">
+          <input type="text" data-handle value="${esc(r.instagram || r.handle || C.lembrado('ia-carrossel-briefing')?.instagram || '')}" placeholder="@seuperfil (sem @, entra o nome da marca)" aria-label="Instagram nos slides" maxlength="120"></div>
         ${slidesDe(r).map((s, i) => `<div class="campo"><label>${i === 0 ? 'Capa' : i === n - 1 ? 'Final' : `Slide ${i + 1}`}</label>
           <input type="text" data-ed="${i}" data-k="titulo" value="${esc(s.titulo)}" placeholder="Título" aria-label="Título do slide ${i + 1}" maxlength="90">
           <textarea rows="2" data-ed="${i}" data-k="${s.tipo === 'capa' ? 'subtitulo' : 'texto'}" placeholder="${s.tipo === 'capa' ? 'Subtítulo da capa' : s.tipo === 'final' ? 'Texto final' : 'Texto do slide'}" aria-label="Texto do slide ${i + 1}" maxlength="260">${esc(s.tipo === 'capa' ? s.subtitulo : s.texto)}</textarea>
@@ -1462,9 +2493,10 @@ function ligarCarrossel(saida, r, aoAprovar) {
   const sets = setsDisponiveis(r);
   const fotosEscolhidas = new Map();
   let chave = sec.querySelector('[data-set][aria-pressed="true"]')?.dataset.set || Object.keys(sets)[0];
+  let estilo = sec.querySelector('[data-estilo-visual][aria-pressed="true"]')?.dataset.estiloVisual || estiloCarrosselDe(r);
   const canvases = [...sec.querySelectorAll('.car-slide')];
-  const pintar = (i) => desenharSlide(canvases[i], r, i, sets[chave], midia(), fotosEscolhidas.get(i));
-  const tudo = async () => { const disp = fonteDe('--drive-font-display'), corpo = fonteDe('--drive-font-body'); await Promise.all([document.fonts?.load(`800 60px ${disp}`), document.fonts?.load(`400 40px ${corpo}`), document.fonts?.load(`700 40px ${corpo}`)].map((p) => p?.catch(() => null))); await Promise.all(canvases.map((_, i) => pintar(i))); };
+  const pintar = (i) => desenharSlide(canvases[i], r, i, sets[chave], midia(), fotosEscolhidas.get(i), estilo);
+  const tudo = async () => { const disp = fonteDe('--drive-font-display'), corpo = fonteDe('--drive-font-body'); await Promise.all([document.fonts?.load(`800 60px ${disp}`), document.fonts?.load(`900 60px ${disp}`), document.fonts?.load(`400 40px ${corpo}`), document.fonts?.load(`700 40px ${corpo}`), document.fonts?.load('italic 600 60px Georgia'), document.fonts?.load('700 30px "JetBrains Mono"')].map((p) => p?.catch(() => null))); await Promise.all(canvases.map((_, i) => pintar(i))); };
   tudo();
   const legenda = () => `${r.legenda}\n\n${(r.hashtags || []).join(' ')}`;
   const baixarPNGs = async () => {
@@ -1482,6 +2514,16 @@ function ligarCarrossel(saida, r, aoAprovar) {
       tirarFoto.hidden = true;
       pintar(i);
       return;
+    }
+    const ev = e.target.closest('[data-estilo-visual]');
+    if (ev) {
+      estilo = ev.dataset.estiloVisual;
+      r.estilo_visual = estilo;
+      if (!sec.dataset.rascunho) { try { C.lembrar('ia-carrossel-resultado', r); } catch { /* sem espaço */ } }
+      sec.querySelectorAll('[data-estilo-visual]').forEach((x) => x.setAttribute('aria-pressed', String(x === ev)));
+      const linhaSets = sec.querySelector('[data-sets-row]');
+      if (linhaSets) linhaSets.hidden = estilo !== 'versao-boa';
+      tudo(); return;
     }
     const b = e.target.closest('[data-set]');
     if (b) { chave = b.dataset.set; C.lembrar('ia-carrossel-set', chave); sec.querySelectorAll('[data-set]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); tudo(); return; }
@@ -1505,6 +2547,15 @@ function ligarCarrossel(saida, r, aoAprovar) {
     input.value = '';
   });
   sec.oninput = (e) => {
+    // Marca e @ trocáveis: redesenha todos os slides sem gastar geração
+    const marca = e.target.closest('[data-marca]'), handle = e.target.closest('[data-handle]');
+    if (marca || handle) {
+      if (marca) r.marca = marca.value;
+      if (handle) r.instagram = handle.value;
+      if (!sec.dataset.rascunho) { try { C.lembrar('ia-carrossel-resultado', r); } catch { /* sem espaço */ } }
+      tudo();
+      return;
+    }
     const f = e.target.closest('[data-ed]'); if (!f) return;
     const i = Number(f.dataset.ed), k = f.dataset.k, n = canvases.length;
     const alvo = i === 0 ? r.capa : i === n - 1 ? r.final : r.slides[i - 1];

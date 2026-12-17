@@ -7,7 +7,7 @@ self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); })
 
 // Clone PWA: rede primeiro (nunca serve versão velha com internet),
 // cache só como reserva offline da casca do app.
-const CACHE = 'drive-clone-v1';
+const CACHE = 'drive-clone-v202612171742';
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;

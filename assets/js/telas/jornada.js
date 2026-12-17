@@ -1,11 +1,13 @@
 // Season (a aba Jornada, com o mapa de todas as ilhas), a página da jornada (com as ilhas dela) e a página da missão. Dados: jornada → ilha → missão (jornadas.json).
 // A Engenharia de IA é uma jornada como as outras; as missões dela que têm estudo (engenharia.json) mostram os módulos do roadmap.
-import { esc, enderecoSeguro, ic, img, v640, selo } from '../ui.js?v=202612170545';
-import * as C from '../conta.js?v=202612170545';
-import * as D from '../dados.js?v=202612170545';
-import * as F from './forbia.js?v=202612170545';
-import { cssDaTela } from '../ui.js?v=202612170545';
+import { esc, enderecoSeguro, ic, img, v640, selo } from '../ui.js?v=202612171742';
+import * as C from '../conta.js?v=202612171742';
+import * as D from '../dados.js?v=202612171742';
+import * as F from './forbia.js?v=202612171742';
+import { cssDaTela } from '../ui.js?v=202612171742';
 await cssDaTela(import.meta.url);
+import { ARTES_ETAPAS } from '../etapas-artes.js?v=202612171742';
+import { NIVEIS_DO_MAPA, blocosDoMapa, ordemDoMapa, intencaoDoQuiz, candidatosDepois } from './jornada-mapa.js?v=202612171742';
 
 const feitasDe = (j) => D.missoesDe(j).filter((m) => C.feito('missao', m.id)).length;
 const proximaDe = (j) => D.missoesDe(j).find((m) => !C.feito('missao', m.id)) || null;
@@ -28,14 +30,16 @@ export function vemDoZero(js) {
   return (C.E.perfil?.quiz_v3?.p1 || []).includes('nenhuma') || feitasDe(z) > 0 ? z : null;
 }
 
-// Ajustes 3 (Parte 2): o que vem depois de uma jornada concluída. Do zero → JARVIS → a jornada do quiz; as outras → escolher
+// O que vem depois de uma jornada concluída segue o tronco do mapa (17/12):
+// claude-do-zero → jarvis → openbot → a jornada do quiz/ramo → escolher no mapa.
+// Candidato já concluído é pulado; jornada fora do tronco volta para escolher.
 export async function depoisDaJornada(j) {
   const { jornadas: js } = await D.jornadas();
-  const meu = C.E.perfil?.trilha_recomendada;
-  const alvo = j.id === 'claude-do-zero' ? js.find((x) => x.id === 'jarvis')
-    : j.id === 'jarvis' && meu && meu !== 'jarvis' ? js.find((x) => x.id === meu) : null;
-  const m = alvo && proximaDe(alvo);
-  if (m) return { href: hrefMissao(alvo, m), rotulo: `Próxima jornada: ${alvo.titulo}`, titulo: `${alvo.titulo}, etapa ${m.numero}: ${m.titulo}` };
+  for (const id of candidatosDepois(j.id, C.E.perfil)) {
+    const alvo = js.find((x) => x.id === id);
+    const m = alvo && proximaDe(alvo);
+    if (m) return { href: hrefMissao(alvo, m), rotulo: `Próxima jornada: ${alvo.titulo}`, titulo: `${alvo.titulo}, etapa ${m.numero}: ${m.titulo}` };
+  }
   return { href: '#/jornada', rotulo: 'Escolher a próxima jornada', titulo: 'escolher a próxima jornada' };
 }
 
@@ -47,28 +51,12 @@ async function linhaCertificado(j) {
   return `<p class="linha-cert">${selo('Com certificado', 'selo-linha')}<span><b>Certificado:</b> ${k === ms.length ? 'pronto para emitir.' : 'sai quando você concluir as ilhas do certificado.'} <a href="#/certificado/engenharia">Ver o certificado</a></span></p>`;
 }
 
-// ---------- Season: o mapa com todas as ilhas ----------
-// A ordem dos grupos é só apresentação, no mapa da Season e nos cards em Negócios (pedido do
-// Pedro, 14/12): não é regra de progressão. Desbloqueio, XP, baú, certificado e a ordem interna
-// das ilhas de cada jornada seguem exatamente como sempre.
-export const GRUPOS_DA_SEASON = [
-  { nome: 'Nível Aprendiz', jornadas: ['claude-do-zero'] },
-  { nome: 'Nível Praticante', jornadas: ['pagina-de-vendas', 'carrosseis', 'atendimento-whatsapp', 'video-e-motion'] },
-  { nome: 'Nível Especialista', jornadas: ['venda-sites-locais', 'anuncios-com-ia', 'grupo-de-ofertas', 'jarvis', 'openbot', 'crie-seu-app', 'crie-seu-jogo'] },
-  { nome: 'Nível Referência', jornadas: ['engenharia-de-ia'] },
-];
-// As jornadas nos grupos da Season; jornada nova que ainda não entrou num grupo aparece no fim,
-// em vez de sumir da tela
-export function jornadasAgrupadas(js) {
-  const porId = new Map(js.map((j) => [j.id, j]));
-  const grupos = GRUPOS_DA_SEASON
-    .map((g) => ({ nome: g.nome, jornadas: g.jornadas.map((id) => porId.get(id)).filter(Boolean) }))
-    .filter((g) => g.jornadas.length);
-  const agrupadas = new Set(GRUPOS_DA_SEASON.flatMap((g) => g.jornadas));
-  const resto = js.filter((j) => !agrupadas.has(j.id));
-  if (resto.length) grupos.push({ nome: 'Mais jornadas', jornadas: resto });
-  return grupos;
-}
+// ---------- Jornada: o mapa com todas as ilhas ----------
+// Mapa de execução aprovado (17/12): caminho único contínuo, tronco Jarvis em
+// 5 níveis e a ramificação da intenção do quiz entrando no ponto certo
+// (jornada-mapa.js). A ordem é só apresentação personalizada: desbloqueio, XP,
+// baú, certificado, ids e progresso seguem exatamente como sempre, e as 13
+// jornadas aparecem uma vez só, nenhuma some.
 // A jornada da pessoa (quiz ou Do zero), para o card dela ganhar o rótulo em Negócios.
 // "Sua jornada": a do quiz, enquanto está em andamento; quem nunca usou IA começa pelo Do zero.
 // O JARVIS não entra: ele já é o primeiro card do Início.
@@ -79,55 +67,71 @@ export function jornadaDestaque(js) {
     && (feitasDe(minha) > 0 || String(C.E.perfil?.quiz_v3?.primeiro_passo?.href || '').startsWith(`#/jornada/${meu}/`));
   return vemDoZero(js) || (naMinha ? minha : null);
 }
-// O card de uma jornada (mora em Negócios; na Season quem aparece é o mapa de ilhas).
-// nivelTitulo: em Negócios o card fica sob o grupo (h3), então o título dele é h4.
-// Sem contagem de missões no card: o progresso é visual, um ponto por ilha
-// (cheio = ilha conquistada, anel = ilha em andamento). A conta fica só no leitor de tela.
-export function cardJornada(x, rotuloDestaque = '', nivelTitulo = 3) {
-  const etiquetas = [rotuloDestaque ? `<span class="etiqueta">${esc(rotuloDestaque)}</span>` : '',
-    x.curso ? '<span class="selo-premium pequeno">Com certificado</span>' : ''].filter(Boolean).join('');
-  const ilhas = x.ilhas.map((i) => {
-    const f = i.missoes.filter((m) => C.feito('missao', m.id)).length;
-    return f === i.missoes.length ? 'ok' : f ? 'meio' : '';
-  });
-  const conquistadas = ilhas.filter((e) => e === 'ok').length;
-  const pontos = `<span class="card-ilhas"><span aria-hidden="true">${ilhas.map((e) => `<i class="${e}"></i>`).join('')}</span><span class="sr">${conquistadas} de ${x.ilhas.length} ilhas conquistadas</span></span>`;
-  return F.card({ href: `#/jornada/${x.id}`, capa: x.capa, capa640: v640(x.capa), titulo: x.titulo, linha: x.subtitulo, nivelTitulo,
-    extra: etiquetas ? `<span class="card-etiquetas">${etiquetas}</span>` : '',
-    meta: [pontos],
-    pe: feitasDe(x) && feitasDe(x) < totalDe(x) ? 'Continuar a jornada' : 'Ver a jornada', feito: feitasDe(x) === totalDe(x), salvar: { tipo: 'jornada', ref: x.id } });
-}
-
-// O cabeçalho de cada jornada no mapa da Season: identifica de quem são as ilhas logo abaixo
-// e leva à página da jornada, o mesmo destino do card de antes. Sem contagem aqui (grupo,
-// jornada e ilha com número empilhado confundia no celular): o progresso visual mora na ilha,
-// em pontos. No Topo, o selo de certificado fica; quem detalha é a linha do certificado,
-// com a moeda, logo abaixo das ilhas.
-function cabecalhoDaJornada(j) {
-  const apice = j.id === 'engenharia-de-ia';
-  return `<a class="season-jornada-cab" href="#/jornada/${j.id}">
-    <span class="season-jornada-capa">${img(j.capa, v640(j.capa), '')}</span>
-    <span class="season-jornada-txt"><h3>${esc(j.titulo)}</h3><small>${esc(j.subtitulo)}</small></span>
-    <span class="season-jornada-meta">${apice && j.curso ? '<span class="selo-premium">Com certificado</span>' : ''}${ic('chevron-right')}</span></a>`;
-}
-
 export async function lista() {
   const { jornadas: js } = await D.jornadas();
   const eng = js.find((x) => x.curso);
-  // Se niveis.json falhar, some só a linha do certificado: o mapa abre do mesmo jeito
   const certificado = eng ? await linhaCertificado(eng).catch((erro) => { console.warn('Não deu para montar a linha do certificado.', erro); return ''; }) : '';
-  const grupos = jornadasAgrupadas(js);
-  // No mapa completo o pino "Você está aqui" é só da jornada em andamento/destaque;
-  // nas outras a primeira ilha aberta fica acesa, sem pino nem etiqueta
+  const intencao = intencaoDoQuiz(C.E.perfil);
+  const blocos = blocosDoMapa(intencao);
+  const porId = new Map(js.map((j) => [j.id, j]));
+  // Jornada que ainda não entrou na estrutura aparece no nível 4, em vez de sumir
+  const conhecidas = new Set(ordemDoMapa(intencao));
+  const extras = js.filter((j) => !conhecidas.has(j.id)).map((j) => j.id);
+  if (extras.length) blocos.find((b) => b.nivel === 4).jornadas.push(...extras);
+  const ordenadas = blocos.flatMap((b) => b.jornadas.map((id) => porId.get(id)).filter(Boolean));
   const destaque = jornadaDestaque(js);
+  // Caminho único contínuo: todas as etapas-ilhas em sequência, nível, jornada
+  // e fase como marcos no caminho, sem blocos nem cards.
+  const emAndamento = ordenadas.find((j) => feitasDe(j) > 0 && feitasDe(j) < totalDe(j));
+  const jornadaAtual = destaque || emAndamento || ordenadas[0];
+  const etapaAtual = jornadaAtual && D.missoesDe(jornadaAtual).find((m) => !C.feito('missao', m.id) && C.ilhaAberta(D.ilhaDe(jornadaAtual, m)));
+  const itens = [];
+  blocos.forEach((bloco) => {
+    const nivel = bloco.nivel && NIVEIS_DO_MAPA.find((n) => n.n === bloco.nivel);
+    let marcoDoNivel = nivel && { classe: 'marco-nivel', altura: 150,
+      html: `<span class="season-grupo-n" aria-hidden="true">${nivel.n}</span><h2>Nível ${esc(nivel.nome)}</h2>` };
+    bloco.jornadas.forEach((id) => {
+      const j = porId.get(id);
+      if (!j) return;
+      j.ilhas.forEach((fase, fi) => {
+        const aberta = C.ilhaAberta(fase);
+        fase.missoes.forEach((m, mi) => {
+          const feita = C.feito('missao', m.id);
+          const atual = etapaAtual && m.id === etapaAtual.id;
+          const e = feita ? 'feita' : !aberta ? 'trancada' : atual ? 'atual' : 'aberta';
+          const marcosAntes = [];
+          if (marcoDoNivel && fi === 0 && mi === 0) { marcosAntes.push(marcoDoNivel); marcoDoNivel = null; }
+          if (fi === 0 && mi === 0) marcosAntes.push({ classe: 'marco-jornada', altura: 132,
+            html: `<a class="season-jornada-cab" href="#/jornada/${j.id}"><span class="season-jornada-capa">${img(j.capa, v640(j.capa), '')}</span><span class="season-jornada-txt"><h3>${esc(j.titulo)}</h3><small>${esc(j.subtitulo)}</small>${j.curso ? '<span class="selo-premium">Com certificado</span>' : ''}</span></a>` });
+          if (mi === 0) marcosAntes.push({ classe: 'marco-fase', altura: 64,
+            html: `<span>${esc(fase.titulo)}</span>${aberta ? '' : '<span class="selo-premium pequeno">Pro</span>'}` });
+          itens.push({ e, marcosAntes, rotulo: `Etapa ${m.numero}`,
+            status: e === 'feita' ? `${ic('check', 'p')}Feita` : e === 'trancada' ? '<span class="btn-premium-ilha">Pro</span><span class="sr">, trancada, conteúdo Pro</span>' : e === 'atual' ? '' : 'Abrir',
+            aria: e === 'feita' ? 'concluída' : e === 'trancada' ? 'trancada, conteúdo Pro' : e === 'atual' ? 'você está aqui' : 'aberta',
+            titulo: m.titulo, href: hrefMissao(j, m), capa: ARTES_ETAPAS[m.id] || fase.capa, capaRedonda: ARTES_ETAPAS[m.id] || fase.capa ? null : j.capa });
+        });
+      });
+    });
+  });
+  const idxAtual = Math.max(0, itens.findIndex((i) => i.e === 'atual'));
+  // Card horizontal da jornada atual da pessoa (imagem que já era da jornada),
+  // no lugar do banner do Em alta, que não tem a ver com esta tela (Pedro, 17/12).
+  const feitasAtual = jornadaAtual ? feitasDe(jornadaAtual) : 0;
+  const totalAtual = jornadaAtual ? totalDe(jornadaAtual) : 0;
+  const cardAtual = jornadaAtual ? `<article class="card largo explicacao jornada-atual">
+    <div class="midia">${img(jornadaAtual.capa, v640(jornadaAtual.capa), jornadaAtual.titulo, { eager: true })}</div>
+    <div class="largo-corpo"><span class="rotulo">${feitasAtual ? 'Continue de onde parou' : 'Sua jornada'}</span>
+      <h2>${esc(jornadaAtual.titulo)}</h2>
+      <p class="subtitulo">${esc(jornadaAtual.subtitulo)}</p>
+      <p class="mudo">${feitasAtual} de ${totalAtual} etapas feitas${etapaAtual ? ` · agora: etapa ${etapaAtual.numero}, ${esc(etapaAtual.titulo)}` : ''}</p>
+      <p><a class="btn acao" href="${etapaAtual ? hrefMissao(jornadaAtual, etapaAtual) : `#/jornada/${jornadaAtual.id}`}">${etapaAtual ? (feitasAtual ? `Continuar na etapa ${etapaAtual.numero}` : 'Começar') : 'Ver a jornada'}${ic('arrow-right')}</a></p>
+    </div></article>` : '';
   return {
     titulo: 'Jornada',
-    html: `<header class="cab"><h1>Jornada</h1><p>Todas as ilhas de todas as jornadas, num caminho só. Cada etapa termina com o resultado pronto.</p></header>
-    <p class="aviso-quiz">${ic('trophy', 'p')}<span><b>Em alta:</b> o método do mês, com recompensas.</span><a class="btn pequeno" href="#/em-alta">Ver o Em alta</a></p>
-    ${grupos.map((g, k) => `<section class="secao season-grupo${g.nome === 'Nível Referência' ? ' season-grupo-apice' : ''}" aria-label="${esc(g.nome)}">
-      <div class="season-grupo-cab"><span class="season-grupo-n" aria-hidden="true">${k + 1}</span><h2>${esc(g.nome)}</h2></div>
-      ${g.jornadas.map((j) => `<div class="season-jornada${j.id === 'engenharia-de-ia' ? ' season-jornada-apice' : ''}" data-jornada="${esc(j.id)}">${cabecalhoDaJornada(j)}${desenhoIlhas(j, { comPino: j === destaque })}${j.curso ? certificado : ''}</div>`).join('')}
-    </section>`).join('')}`,
+    html: `<header class="cab"><h1>Jornada</h1><p>Todas as ilhas num caminho só, do Aprendiz à Referência. Toque na ilha para entrar na etapa.</p></header>
+    ${cardAtual}
+    ${mapaIlhas(itens, idxAtual, 'Todas as etapas da Jornada', 'Etapa', { rolavel: true })}
+    ${certificado}`,
     montar: (el, sinal) => ligarRevelacao(el, sinal),
   };
 }
@@ -150,11 +154,11 @@ function bauPendente(j) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-bau]');
-  if (b) import('./bau.js?v=202612170545').then((m) => m.mostrarBau(b.dataset.bau));
+  if (b) import('./bau.js?v=202612171742').then((m) => m.mostrarBau(b.dataset.bau));
 });
-// comPino: na página da jornada (padrão) a ilha atual ganha o pino e a etiqueta "Você está
+// comPino: na página da jornada (padrão) a ilha atual ganha a etiqueta "Você está
 // aqui". No mapa da Season só a jornada em andamento/destaque passa comPino; nas outras a
-// primeira ilha aberta fica acesa (.acesa), sem pino nem etiqueta. Só apresentação: estado,
+// primeira ilha aberta fica acesa (.acesa), sem etiqueta. Só apresentação: estado,
 // desbloqueio, link de cada ilha e a trilha acesa até a ilha atual não mudam.
 export function desenhoIlhas(j, { comPino = true } = {}) {
   const N = j.ilhas.length;
@@ -181,6 +185,30 @@ export function desenhoIlhas(j, { comPino = true } = {}) {
   }), atual, `As ilhas de ${j.titulo}`, 'Ilha', { rolavel: true });
 }
 
+// Mapa por jornada (aprovado 17/12): cada etapa vira uma ilha no caminho; a fase
+// continua por baixo controlando Pro/trancada, bônus, certificado e medalhas, e na
+// tela é só a divisória entre os trechos. Ids de progresso reusados, zero migração.
+export function desenhoEtapas(j, { comPino = true } = {}) {
+  const ms = D.missoesDe(j);
+  const atual = ms.find((m) => !C.feito('missao', m.id) && C.ilhaAberta(D.ilhaDe(j, m)));
+  return j.ilhas.map((fase) => {
+    const aberta = C.ilhaAberta(fase);
+    const itens = fase.missoes.map((m) => {
+      const feita = C.feito('missao', m.id);
+      const e = feita ? 'feita' : !aberta ? 'trancada' : atual && m.id === atual.id ? (comPino ? 'atual' : 'aberta') : 'aberta';
+      return { e, classe: atual && m.id === atual.id && !comPino ? 'acesa' : '',
+        rotulo: `Etapa ${m.numero}`,
+        status: e === 'feita' ? `${ic('check', 'p')}Feita` : e === 'trancada' ? '<span class="btn-premium-ilha">Pro</span><span class="sr">, trancada, conteúdo Pro</span>' : e === 'atual' ? '' : 'Abrir',
+        aria: e === 'feita' ? 'concluída' : e === 'trancada' ? 'trancada, conteúdo Pro' : e === 'atual' ? 'você está aqui' : 'aberta',
+        titulo: m.titulo, href: hrefMissao(j, m), capa: ARTES_ETAPAS[m.id] || fase.capa, capaRedonda: ARTES_ETAPAS[m.id] || fase.capa ? null : j.capa };
+    });
+    const idxAtual = itens.findIndex((i) => i.e === 'atual' || i.classe === 'acesa');
+    const feitas = fase.missoes.filter((m) => C.feito('missao', m.id)).length;
+    return `<div class="fase-divisoria"><span>${esc(fase.titulo)}</span>${aberta ? '' : '<span class="selo-premium pequeno">Pro</span>'}<small>${feitas} de ${fase.missoes.length} etapas</small></div>
+      ${mapaIlhas(itens, idxAtual >= 0 ? idxAtual : Math.max(0, feitas - 1), `Etapas de ${fase.titulo}`, 'Etapa', { rolavel: true })}`;
+  }).join('');
+}
+
 // O mapa de ilhas (o mesmo da Jornada) para qualquer sequência: missões, etapas de um projeto, blocos de um negócio.
 // itens: { e: 'atual'|'feita'|'aberta'|'trancada', classe (extra opcional, ex.: 'acesa'), status (html), titulo, href, capa, capaRedonda }
 // rolavel: dentro de uma jornada o mapa vira caminho vertical até o final, com as ilhas aparecendo
@@ -191,26 +219,33 @@ export function mapaIlhas(itens, atual, rotulo, nomeDaIlha = 'Ilha', { rolavel =
   // Mais de 4 ilhas: a primeira e a última se afastam da borda, para o nome não sair cortado
   const muitas = N > 4;
   const LARGO = itens.map((_, k) => [Math.round(muitas ? 120 + 760 * k / (N - 1) : 1000 * (k + 0.5) / N), N === 1 ? 270 : k % 2 ? 375 : 175]);
-  const ESTREITO = itens.map((_, k) => [k % 2 ? 252 : 108, 100 + k * 200]);
-  const p = C.E.perfil || {};
-  const inicial = esc(((C.visitante() ? 'V' : p.nome) || 'M').trim()[0] || 'M').toUpperCase();
+  // Marcos (nível, jornada, fase) entram no caminho contínuo: ocupam altura própria
+  // antes da ilha, sem quebrar a trilha nem agrupar em blocos.
+  let cursor = 0; const marcos = [];
+  const ESTREITO = itens.map((i, k) => {
+    for (const m of i.marcosAntes || []) { marcos.push({ ...m, y: cursor + m.altura / 2 }); cursor += m.altura; }
+    const y = cursor + 100; cursor += 200;
+    return [k % 2 ? 252 : 108, y];
+  });
+  const ALTURA = cursor;
   const lis = itens.map((i, k) => {
     const { e, status } = i;
     const [x, y] = LARGO[k], [mx, my] = ESTREITO[k];
     const arte = i.capa ? `<span class="ilha-img">${img(i.capa, v640(i.capa), '')}` : `<span class="ilha-img redonda">${img(i.capaRedonda, v640(i.capaRedonda), '')}`;
-    return `<li class="ilha ${e}${i.classe ? ` ${esc(i.classe)}` : ''} ${k % 2 ? 'baixa' : 'alta'} ${k % 2 ? 'dir' : 'esq'}"${rolavel ? ' data-revelar' : ''} style="--x:${x / 10}%;--y:${(y / 540) * 100}%;--mx:${(mx / 360) * 100}%;--my:${(my / (N * 200)) * 100}%;--ordem:${k};--atraso:${(k * 0.7) % 3}s">
-      <a href="${esc(enderecoSeguro(i.href, { interno: true }))}" aria-label="${nomeDaIlha} ${k + 1}: ${esc(i.titulo)}. ${e === 'atual' ? 'Você está aqui. ' : ''}${esc(i.aria || status.replace(/<[^>]+>/g, ''))}">
-        ${arte}${e === 'atual' ? `<span class="voce-pino" aria-hidden="true">${inicial}</span>` : ''}${e === 'trancada' ? `<span class="ilha-cadeado">${ic('lock')}</span>` : ''}${e === 'feita' ? `<span class="ilha-ok" aria-hidden="true">${ic('check')}</span>` : ''}</span>
-        <span class="ilha-txt">${e === 'atual' ? '<span class="etiqueta-voce">Você está aqui</span>' : `<small>${nomeDaIlha} ${k + 1}</small>`}
+    return `<li class="ilha ${e}${i.classe ? ` ${esc(i.classe)}` : ''} ${k % 2 ? 'baixa' : 'alta'} ${k % 2 ? 'dir' : 'esq'}"${rolavel ? ' data-revelar' : ''} style="--x:${x / 10}%;--y:${(y / 540) * 100}%;--mx:${(mx / 360) * 100}%;--my:${(my / ALTURA) * 100}%;--ordem:${k};--atraso:${(k * 0.7) % 3}s">
+      <a href="${esc(enderecoSeguro(i.href, { interno: true }))}" aria-label="${esc(i.rotulo || `${nomeDaIlha} ${k + 1}`)}: ${esc(i.titulo)}. ${e === 'atual' ? 'Você está aqui. ' : ''}${esc(i.aria || status.replace(/<[^>]+>/g, ''))}">
+        ${arte}${e === 'trancada' ? `<span class="ilha-cadeado">${ic('lock')}</span>` : ''}${e === 'feita' ? `<span class="ilha-ok" aria-hidden="true">${ic('check')}</span>` : ''}</span>
+        <span class="ilha-txt">${e === 'atual' ? '<span class="etiqueta-voce">Você está aqui</span>' : `<small>${esc(i.rotulo || `${nomeDaIlha} ${k + 1}`)}</small>`}
           <b>${esc(i.titulo)}</b><small class="ilha-status">${status}</small></span>
       </a></li>`;
   }).join('');
   return `<section class="secao jornada-ilhas${rolavel ? ' caminho-rolavel' : ''}">
-    <div class="ilhas-3d${N === 1 ? ' uma' : ''}${muitas ? ' muitas' : ''}" style="--h:${N * 200};--n:${N}">
+    <div class="ilhas-3d${N === 1 ? ' uma' : ''}${muitas ? ' muitas' : ''}" style="--h:${ALTURA};--n:${N}">
       <svg class="trilha larga" viewBox="0 0 1000 540" preserveAspectRatio="none" aria-hidden="true">
         ${N > 1 ? `<path class="trilha-base" d="${trilha(LARGO, N - 1)}"/>${atual ? `<path class="trilha-feita" d="${trilha(LARGO, atual)}"/>` : ''}` : ''}</svg>
-      <svg class="trilha estreita" viewBox="0 0 360 ${N * 200}" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="trilha estreita" viewBox="0 0 360 ${ALTURA}" preserveAspectRatio="none" aria-hidden="true">
         ${N > 1 ? `<path class="trilha-base" d="${trilha(ESTREITO, N - 1, true)}"/>${atual ? `<path class="trilha-feita" d="${trilha(ESTREITO, atual, true)}"/>` : ''}` : ''}</svg>
+      ${marcos.map((m) => `<div class="caminho-marco ${esc(m.classe)}" style="top:${(m.y / ALTURA) * 100}%">${m.html}</div>`).join('')}
       <ol class="ilhas" aria-label="${esc(rotulo)}">${lis}</ol>
     </div></section>`;
 }
@@ -356,16 +391,8 @@ export async function pagina(id) {
       ${F.capa({ voltarHTML: F.voltar('#/jornada', 'Jornada'), titulo: j.titulo, objetivo: j.subtitulo,
         meta: [j.curso ? `<span class="etiqueta">Com certificado</span>` : ''],
         acoes: acoesCapa })}
-      ${desenhoIlhas(j)}${bauPendente(j)}
+      ${desenhoEtapas(j)}${bauPendente(j)}
       ${j.curso ? await linhaCertificado(j) : ''}
-      ${F.bloco('passo_a_passo', `<ol class="missoes">${j.ilhas.map((i) => `${i.antes ? `<li class="missao"><a href="${i.antes.href}"><span class="n">${ic('shield')}</span><span><b>${esc(i.antes.titulo)}</b></span>${ic('chevron-right')}</a></li>` : ''}<li class="ilha-cab"><b>${esc(i.titulo)}</b>${C.ilhaAberta(i) ? '' : ' <span class="selo-premium pequeno">Pro</span>'}${i.linha ? `<small>${esc(i.linha)}</small>` : ''}</li>
-        ${i.missoes.map((m) => {
-          const f = C.feito('missao', m.id); const pr = prox && m.id === prox.id;
-          return `<li class="missao salvavel-linha ${f ? 'feita' : ''} ${pr ? 'proxima' : ''}"><a href="${hrefMissao(j, m)}">
-          <span class="n">${f ? ic('check') : m.numero}</span>
-          <span><b>${esc(m.titulo)}</b>${pr ? '<small>próxima</small>' : ''}<span class="saber">${ic('circle-check', 'p')} ${esc(m.conteudo?.como_saber || m.resultado)}</span>${F.estrelas()}</span>
-          ${ic('chevron-right')}</a>${F.botaoSalvar({ tipo: 'missao', ref: m.id, titulo: m.titulo, href: hrefMissao(j, m) })}</li>`;
-        }).join('')}`).join('')}</ol>`, 'As etapas')}
       ${extras ? F.recolhe('Mais sobre esta jornada', extras) : ''}
       ${j.credito ? `<p class="fb-aviso">${esc(j.credito)}.</p>` : F.aviso()}
     </div></div>`,
@@ -420,25 +447,27 @@ export async function missao(id, n) {
   // O estudo baixa engenharia.json (303 KB) e o "depois" baixa jornadas.json: os dois começam agora, juntos,
   // em vez de um esperar o outro no fim. Antes, o estudo só começava depois que os passos já estavam prontos.
   const estudoP = m.estudo && !fechado ? estudoDa(m) : Promise.resolve('');
-  const depoisP = seg ? null : depoisDaJornada(j);
   const passosFeitos = new Set((C.lembrado('passos') || {})[m.id] || []);
   const iconePasso = (p) => p.prompt ? 'copy' : p.comando ? 'terminal' : /abra|acesse|entre em|site|clique/i.test(p.texto) ? 'external-link' : /arquivo|pasta|salve|crie o/i.test(p.texto) ? 'file-text' : /confira|teste|veja se|compare/i.test(p.texto) ? 'circle-check' : 'play';
   const acaoPasso = (p) => { const s = String(p.texto || '').replace(/\*\*/g, '').split(/(?<=[.!?])\s+/)[0]; return s.length > 140 ? `${s.slice(0, 137)}…` : s; };
+  // O destaque já é a primeira frase do passo; o texto abaixo mostra só o resto,
+  // sem repetir a mesma frase em sequência.
+  const restoPasso = (p) => String(p.texto || '').split(/(?<=[.!?])\s+/).slice(1).join(' ').trim();
   const totalPassos = (c.passos || []).length;
   const passos = `${totalPassos ? `<div class="progresso-passos" role="progressbar" aria-valuemin="0" aria-valuemax="${totalPassos}" aria-valuenow="${passosFeitos.size}" aria-label="Passos feitos nesta etapa"><span><b data-passos-conta>${passosFeitos.size} de ${totalPassos} passos feitos</b><small>Faça um, marque feito e siga para o próximo.</small></span><span class="pp-barra"><i data-passos-barra style="width:${totalPassos ? Math.round(passosFeitos.size / totalPassos * 100) : 0}%"></i></span></div>` : ''}
     <ol class="passos execucao">${(c.passos || []).map((p, k) => `<li class="passo quadro${passosFeitos.has(k) ? ' feito' : ''}" data-passo="${k}"><span class="passo-n">${passosFeitos.has(k) ? ic('check') : k + 1}</span><div class="passo-txt">
-      <div class="passo-visual" aria-hidden="true">${ic(iconePasso(p), 'g')}<span><i></i><i></i><i></i></span></div>
-      <p class="passo-acao"><b>${esc(acaoPasso(p))}</b></p>
-      <p>${F.mdl(p.texto)}</p>${p.comando ? F.cmd(p.comando) : ''}${p.prompt ? F.prompt({ texto: p.prompt, rotulo: p.rotulo }) : ''}
+      <p class="passo-acao">${ic(iconePasso(p), 'g')}<b>${esc(acaoPasso(p))}</b></p>
+      ${restoPasso(p) ? `<p>${F.mdl(restoPasso(p))}</p>` : ''}${p.comando ? F.cmd(p.comando) : ''}${p.prompt ? F.prompt({ texto: p.prompt, rotulo: p.rotulo }) : ''}
       ${F.comoSaber(p.como_saber)}
       <label class="passo-feito"><input type="checkbox" data-passo-feito="${k}" ${passosFeitos.has(k) ? 'checked' : ''}> Feito, próximo passo</label></div></li>`).join('')}</ol>
     ${F.comoSaber(comoSaber, 'No fim desta etapa')}
-    ${F.deuCerto({ tipo: 'missao', ref: m.id, titulo: m.titulo, proxima: seg ? { href: hrefMissao(j, seg), rotulo: `Próxima etapa: ${seg.numero}`, titulo: `etapa ${seg.numero}, ${seg.titulo}` } : await depoisP })}`;
+    ${F.deuCerto({ tipo: 'missao', ref: m.id, titulo: m.titulo, proxima: { href: `#/jornada/${j.id}`, rotulo: 'Voltar ao mapa', titulo: seg ? `etapa ${seg.numero}, ${seg.titulo}, pulsando no mapa` : 'jornada concluída' }, voltarMapa: `#/jornada/${j.id}` })}`;
   const estudo = await estudoP;
   return {
     titulo: `${m.titulo} · ${j.titulo}`,
     html: `<div class="pagina"><div class="pagina-corpo">${F.avisoLimite(fechado)}
       ${F.capa({ voltarHTML: F.voltar(`#/jornada/${j.id}`, `${j.titulo} · etapa ${m.numero}`), titulo: m.titulo, objetivo: m.resultado,
+        midia: j.capa ? img(j.capa, v640(j.capa), j.titulo, { eager: true }) : '',
         meta: [F.metaItem('map', ilha.titulo), C.feito('missao', m.id) ? F.metaItem('circle-check', 'Concluída') : ''],
         acoes: `${F.botaoPDF()}${F.botaoCopiarLink()}` })}
       <div class="indice-movel"></div>
