@@ -140,10 +140,8 @@
   @media (prefers-reduced-motion: reduce) { .guia-seta { animation: none; } }
 
   .comentarios { margin-top: 8px; }
-  .comentarios-lista { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory;
-    padding:2px 20px 14px; margin:0 -20px; scrollbar-width:none; }
-  .comentarios-lista::-webkit-scrollbar { display:none; }
-  .comentarios-lista .comentario { flex:0 0 84%; max-width:340px; margin-bottom:0; scroll-snap-align:start; }
+  .comentarios-lista { display:grid; gap:12px; }
+  .comentarios-lista .comentario { margin-bottom:0; }
   .resumo-nota { display:flex; align-items:center; gap:16px; margin:4px 0 18px; }
   .resumo-nota .nota { font-size:44px; font-weight:800; letter-spacing:-.03em; }
   .estrelas { color:#dfff3f; letter-spacing:2px; }
