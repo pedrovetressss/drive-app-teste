@@ -32,9 +32,13 @@
     background: radial-gradient(680px 420px at 50% -10%, rgba(124,58,237,.34), transparent 65%); }
   .coluna { position: relative; max-width: 680px; margin: 0 auto; padding: 0 20px; }
 
+  .produto { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 68% center;
+    display: block; border-radius: 24px; margin-top: calc(18px + env(safe-area-inset-top));
+    border: 1px solid rgba(255,255,255,.10); box-shadow: 0 24px 54px rgba(0,0,0,.5); }
+
   /* Cabeçalho no desenho da ficha de aplicativo da Apple */
   .ficha { display: flex; gap: 16px; align-items: flex-start;
-    padding: calc(28px + env(safe-area-inset-top)) 0 22px; }
+    padding: 22px 0; }
   .ficha .icone { width: 96px; height: 96px; border-radius: 22px; flex: none;
     box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); }
   .ficha > div { flex: 1; min-width: 0; }
@@ -121,6 +125,7 @@
 <body>
 <div class="fundo"></div>
 <div class="coluna">
+  <img class="produto" src="./assets/midia/produto/foto-produto.webp" alt="Drive AI no iPhone, com as ilhas da jornada">
   <header class="ficha">
     <img class="icone" src="./app/icons/icon-512.png" alt="Ícone do Drive AI">
     <div>
