@@ -244,7 +244,9 @@
         '<ol><li>Toque no botão <strong>Compartilhar</strong> do Safari, o quadrado com a seta para cima na barra do navegador</li>' +
         '<li>Role a lista e toque em <strong>Adicionar à Tela de Início</strong></li>' +
         '<li>Toque em <strong>Adicionar</strong></li></ol>' +
-        '<p style="margin-top:10px">O ícone do <strong>mascote</strong> aparece na sua tela e abre como aplicativo.</p>');
+        "<p style='margin-top:10px'>O ícone do <strong>mascote</strong> aparece na sua tela e abre como aplicativo.</p><button class='pilula' id='fechar-guia' type='button'>Entendi, fechar</button>");
+      var fecharGuia = document.getElementById('fechar-guia');
+      if (fecharGuia) fecharGuia.addEventListener('click', fecharFolha);
       return;
     }
     if (dentroDeApp) {
