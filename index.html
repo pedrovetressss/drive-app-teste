@@ -117,6 +117,27 @@
   .ficha h1 { font-size: 34px; }
     .previa { width: 240px; }
   }
+
+  /* Guia iOS: aponta para o botão Compartilhar do Safari */
+  .guia-ios { position: fixed; inset: 0; z-index: 60; display: none;
+    background: rgba(5,1,13,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .guia-ios.aberto { display: block; }
+  .guia-cartao { position: absolute; left: 16px; right: 16px;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+    background: #1e0550; border: 1px solid rgba(201,168,255,.28); border-radius: 24px;
+    padding: 20px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .guia-cartao img { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 10px; }
+  .guia-cartao h2 { font-size: 20px; letter-spacing: -.02em; margin-bottom: 8px; }
+  .guia-cartao p { font-size: 15px; line-height: 1.5; color: rgba(245,243,255,.78); }
+  .guia-cartao strong { color: #fff; }
+  .guia-fechar { margin-top: 14px; border: 0; cursor: pointer; font-family: inherit;
+    background: rgba(255,255,255,.10); color: #fff; font-size: 14px; font-weight: 700;
+    padding: 9px 22px; border-radius: 999px; }
+  .guia-seta { position: absolute; left: 50%; bottom: calc(44px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); font-size: 40px; color: #dfff3f; line-height: 1;
+    animation: guia-pula 1s ease-in-out infinite; text-shadow: 0 4px 18px rgba(223,255,63,.45); }
+  @keyframes guia-pula { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-50%,12px); } }
+  @media (prefers-reduced-motion: reduce) { .guia-seta { animation: none; } }
 </style>
 </head>
 <body>
@@ -194,6 +215,16 @@
   <button class="fechar" id="fechar">Fechar</button>
 </div>
 
+
+<div class="guia-ios" id="guia-ios" role="dialog" aria-modal="true" aria-label="Como instalar no iPhone">
+  <div class="guia-cartao">
+    <img src="./app/icons/icon-192.png" alt="">
+    <h2>Falta um toque.</h2>
+    <p>Toque no botão <strong>Compartilhar</strong> do Safari, aqui embaixo, o quadrado com a seta para cima. Depois role e toque em <strong>Adicionar à Tela de Início</strong> e em <strong>Adicionar</strong>.</p>
+    <button class="guia-fechar" id="guia-fechar" type="button">Fechar</button>
+  </div>
+  <div class="guia-seta" aria-hidden="true">↓</div>
+</div>
 <script>
 (function () {
   var botoes = document.querySelectorAll('[data-instalar]');
@@ -240,13 +271,7 @@
       return;
     }
     if (ios && !dentroDeApp) {
-      abrirFolha('<h2>Falta um toque.</h2>' +
-        '<ol><li>Toque no botão <strong>Compartilhar</strong> do Safari, o quadrado com a seta para cima na barra do navegador</li>' +
-        '<li>Role a lista e toque em <strong>Adicionar à Tela de Início</strong></li>' +
-        '<li>Toque em <strong>Adicionar</strong></li></ol>' +
-        "<p style='margin-top:10px'>O ícone do <strong>mascote</strong> aparece na sua tela e abre como aplicativo.</p><button class='pilula' id='fechar-guia' type='button'>Entendi, fechar</button>");
-      var fecharGuia = document.getElementById('fechar-guia');
-      if (fecharGuia) fecharGuia.addEventListener('click', fecharFolha);
+      document.getElementById('guia-ios').classList.add('aberto');
       return;
     }
     if (dentroDeApp) {
@@ -260,6 +285,10 @@
       '<p>No <strong>Chrome</strong> ou <strong>Edge</strong>, toca no ícone de instalar na barra de endereço, ou no menu <strong>⋮ → Instalar aplicativo</strong>. No <strong>iPhone</strong>, abre este link no Safari e toca em INSTALAR.</p>');
   }
 
+  document.getElementById('guia-fechar').addEventListener('click', function () {
+    document.getElementById('guia-ios').classList.remove('aberto');
+  });
+  if (new URLSearchParams(location.search).has('guia')) document.getElementById('guia-ios').classList.add('aberto');
   botoes.forEach(function (b) { b.addEventListener('click', instalar); });
 })();
 </script>
