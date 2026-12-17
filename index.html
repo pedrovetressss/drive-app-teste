@@ -202,7 +202,8 @@
   var conteudo = document.getElementById('folha-conteudo');
   var ua = navigator.userAgent;
   var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var dentroDeApp = /instagram|fbav|fban|whatsapp|tiktok/i.test(ua);
+  var safariReal = /version\/[\d.]+.*safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+  var dentroDeApp = /instagram|fbav|fban|whatsapp|tiktok/i.test(ua) || (ios && !safariReal);
   var promptEvento = null;
 
   function abrirFolha(html) {
@@ -224,7 +225,7 @@
 
   window.addEventListener('appinstalled', function () {
     botoes.forEach(function (b) { b.textContent = 'ABRIR'; });
-    abrirFolha('<h2>Instalado.</h2><p>O Drive AI já está na sua tela. Abre pelo ícone <strong>D.</strong> para entrar como aplicativo.</p>');
+    abrirFolha('<h2>Instalado.</h2><p>O Drive AI já está na sua tela. Abre pelo ícone do <strong>mascote</strong> para entrar como aplicativo.</p>');
   });
 
   function instalar() {
@@ -242,13 +243,15 @@
       abrirFolha('<h2>Falta um toque.</h2>' +
         '<ol><li>Na folha que abriu, role e toque em <strong>Adicionar à Tela de Início</strong></li>' +
         '<li>Toque em <strong>Adicionar</strong></li></ol>' +
-        '<p style="margin-top:10px">O ícone <strong>D.</strong> aparece na sua tela e abre como aplicativo.</p>');
+        '<p style="margin-top:10px">O ícone do <strong>mascote</strong> aparece na sua tela e abre como aplicativo.</p>');
       if (navigator.share) { navigator.share({ title: 'Drive AI', url: location.href }).catch(function () {}); }
       return;
     }
     if (dentroDeApp) {
       abrirFolha('<h2>Abre no navegador primeiro.</h2>' +
-        '<p>Você está dentro de outro aplicativo, e ele bloqueia a instalação. Toca nos <strong>três pontinhos</strong> e escolhe <strong>Abrir no Safari</strong> (iPhone) ou <strong>Abrir no Chrome</strong> (Android). Depois toca em INSTALAR aqui.</p>');
+        '<p>Você está dentro de outro aplicativo, e ele bloqueia a instalação: por isso não aparece <strong>Adicionar à Tela de Início</strong>. Copia o link, cola no <strong>Safari</strong> (iPhone) ou no <strong>Chrome</strong> (Android) e toca em INSTALAR lá.</p><button class="pilula" id="copiar-link" type="button">Copiar link</button>');
+      var copiar = document.getElementById('copiar-link');
+      if (copiar) copiar.addEventListener('click', function () { navigator.clipboard.writeText(location.href).then(function () { copiar.textContent = 'Link copiado'; }); });
       return;
     }
     abrirFolha('<h2>Instala pelo navegador.</h2>' +
